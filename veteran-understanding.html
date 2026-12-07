@@ -54,7 +54,9 @@
     overflow-x: hidden; overflow-y: auto;
     visibility: hidden;
     z-index: 0;
-    background: var(--bg, var(--ink));
+    background:
+      radial-gradient(120% 80% at 12% 0%, color-mix(in srgb, var(--bg, var(--ink)) 86%, #fff) 0%, transparent 60%),
+      linear-gradient(165deg, var(--bg, var(--ink)) 35%, color-mix(in srgb, var(--bg, var(--ink)) 78%, #000) 100%);
     color: var(--paper);
     scrollbar-width: none;
   }
@@ -228,7 +230,7 @@
   .points p { color: var(--muted); font-size: clamp(14px, min(1.2vw, 2.2vh), 15px); line-height: 1.55; }
 
   /* ---------- BAND ---------- */
-  .s-band { background: #8e1c22; color: var(--paper); }
+  .s-band { --bg: #8e1c22; color: var(--paper); }
   .s-band .display { font-size: clamp(30px, min(10vw, 15vh), 160px); line-height: 0.95; }
   .s-band .display span { display: block; }
   .s-band .display span:nth-child(2) { color: #f2c46d; }
@@ -465,11 +467,12 @@
   .qr__text { display: grid; gap: 2px; text-align: center; }
   .qr__text b { font-size: 12px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass); }
   .qr__text span { font-size: 13px; color: var(--muted); }
-  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    .credits__grid { grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 3vh, 28px); }
-    .qr { flex-direction: row; justify-content: center; text-align: left; }
-    .qr__text { text-align: left; }
-    .qr__code { width: clamp(84px, min(26vw, 14vh), 150px); }
+  @media (max-width: 760px) {
+    .credits__grid { gap: clamp(14px, 4.5vw, 32px); }
+    .credits li { font-size: clamp(17px, min(6.2vw, 5vh), 34px) !important; }
+    .qr__code { width: clamp(78px, 24vw, 140px); }
+    .qr__text b { font-size: 10px; letter-spacing: 0.16em; }
+    .qr__text span { display: none; }
   }
   .credits__thanks { margin-top: clamp(16px, 3.6vh, 34px); color: var(--muted); font-size: clamp(14px, min(1.5vw, 2.4vh), 18px); }
   @media (max-height: 700px) and (max-width: 760px) {
@@ -490,7 +493,7 @@
      ========================================================= */
   .t-navy     { --bg: #0d1a33; --ink: #0a1429; --line: rgba(210, 225, 255, 0.14); --muted: #9ba8c2; --soft: #d6dcea; --brass: #e4b85c; }
   .t-midnight { --bg: #070d1c; --ink: #0b1428; --line: rgba(210, 225, 255, 0.14); --muted: #9ba8c2; --soft: #d6dcea; --brass: #e8bd5f; }
-  .t-olive    { --bg: #26301f; --ink: #1c2417; --line: rgba(232, 240, 210, 0.14); --muted: #aab398; --soft: #e1e5d3; --brass: #dcbb62; }
+  .t-indigo   { --bg: #24275a; --ink: #1a1c45; --line: rgba(225, 228, 255, 0.15); --muted: #aab0dc; --soft: #e3e5f7; --brass: #efc468; }
   .t-royal    { --bg: #12306b; --ink: #0c2453; --line: rgba(220, 232, 255, 0.16); --muted: #a9bbe0; --soft: #e1e8f7; --brass: #f0c566; }
   .t-steel    { --bg: #1b2833; --ink: #131e27; --line: rgba(220, 235, 245, 0.14); --muted: #9eb0bd; --soft: #dbe4ea; --brass: #e0b65e; }
   .t-wine     { --bg: #3a1222; --ink: #2b0c18; --line: rgba(255, 220, 230, 0.14); --muted: #c7a0ad; --soft: #f0dde3; --brass: #efc06a; }
@@ -500,53 +503,34 @@
   .s-connect.t-khaki { background: var(--paper); }
 
 
-  /* ---------- Decorative background art ---------- */
-  /* Moving stripes */
-  .stripes {
-    position: absolute; inset: -20%;
-    background: repeating-linear-gradient(135deg,
-      transparent 0 46px,
-      color-mix(in srgb, var(--brass) 7%, transparent) 46px 92px);
-    animation: slide 9s linear infinite;
+  /* ---------- Card transitions ----------
+     Entry: each card tilts/fades in (data-reveal). Hover: lift, gold edge
+     and a light sheen. Decks: neighbouring cards dim and shrink. */
+  .fx { position: relative; overflow: hidden; }
+  .fx::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.10) 50%, transparent 70%);
+    transform: translateX(-120%);
   }
-  @keyframes slide { to { transform: translate3d(130px, 0, 0); } }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-  /* One large, slowly turning star */
-  .bigstar {
-    position: absolute; right: -14vmin; bottom: -18vmin; width: 70vmin; height: 70vmin;
-    color: var(--ink); opacity: 0.07;
-    animation: spin 70s linear infinite;
+  .scene.is-active .fx {
+    transition-property: opacity, filter, transform, clip-path, translate, box-shadow, border-color, background-color, scale;
+    transition-duration: 0.9s, 0.9s, 1.1s, 1.1s, 0.45s, 0.45s, 0.45s, 0.45s, 0.6s;
+    transition-timing-function: var(--ease);
+    transition-delay: calc(0.45s + var(--d, 0s)), calc(0.45s + var(--d, 0s)), calc(0.45s + var(--d, 0s)), calc(0.45s + var(--d, 0s)), 0s, 0s, 0s, 0s, 0s;
   }
-  .s-connect .bigstar { color: var(--ink); opacity: 0.06; }
-  .bigstar--gold { color: var(--brass); opacity: 0.12; left: -18vmin; top: -18vmin; right: auto; bottom: auto; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* Rows of stars scrolling across */
-  .marquee { position: absolute; inset: 0; display: grid; align-content: space-around; }
-  .marquee div {
-    white-space: nowrap; font-size: clamp(40px, 12vh, 120px); line-height: 1;
-    color: var(--paper); opacity: 0.08; letter-spacing: 0.4em;
-    animation: roll 24s linear infinite;
+  @media (hover: hover) {
+    .fx:hover {
+      translate: 0 -6px;
+      border-color: color-mix(in srgb, var(--brass) 70%, transparent) !important;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--brass) 35%, transparent);
+    }
+    .fx:hover::after { transform: translateX(120%); transition: transform 0.9s var(--ease); }
+    .s-connect .fx:hover { background-color: rgba(12, 12, 13, 0.05); box-shadow: 0 14px 30px rgba(12, 12, 13, 0.12); }
   }
-  .marquee div:nth-child(even) { animation-direction: reverse; color: var(--brass); opacity: 0.12; }
-  @keyframes roll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-  /* Soft moving light */
-  .glow::before, .glow::after {
-    content: ""; position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--brass) 16%, transparent), transparent 60%);
-    animation: float 16s ease-in-out infinite alternate;
-  }
-  .glow::before { left: -25vmax; top: -30vmax; }
-  .glow::after  { right: -25vmax; bottom: -35vmax; animation-delay: -8s;
-    background: radial-gradient(circle, rgba(120, 160, 255, 0.14), transparent 60%); }
-  @keyframes float { to { transform: translate3d(18vmax, 14vmax, 0) scale(1.15); } }
-
-  /* Compass rings */
-  .rings { position: absolute; right: -20vmin; top: 50%; width: 90vmin; height: 90vmin; transform: translateY(-50%); }
-  .rings svg { width: 100%; height: 100%; color: var(--brass); opacity: 0.16; animation: spin 80s linear infinite; }
-  .rings svg + svg { position: absolute; inset: 12%; width: 76%; height: 76%; animation-direction: reverse; animation-duration: 50s; }
+  .card { transition: opacity 0.8s var(--ease), transform 0.85s var(--ease), filter 0.8s var(--ease), border-color 0.6s, translate 0.45s var(--ease), box-shadow 0.45s var(--ease); }
+  .is-deck > .deck-track > * { scale: 0.92; opacity: 0.35; }
+  .is-deck > .deck-track > .is-current { scale: 1; opacity: 1; }
+  .scene.is-active .is-deck > .deck-track > * { transition-property: opacity, filter, transform, clip-path, translate, box-shadow, border-color, scale; }
 
   /* ---------- Deck mode ----------
      When a group of cards can't fit the screen, the script adds .is-deck
@@ -651,7 +635,6 @@
 
   <!-- 2 PRINCIPLE -->
   <section class="scene s-principle" data-label="The principle">
-    <div class="bg" aria-hidden="true"><svg class="bigstar" viewBox="0 0 100 100"><polygon fill="none" stroke="currentColor" stroke-width="1.2" points="50,3 61,37 97,37 68,58 79,93 50,72 21,93 32,58 3,37 39,37"/><polygon fill="currentColor" opacity=".35" points="50,22 56,41 76,41 60,53 66,72 50,61 34,72 40,53 24,41 44,41"/></svg></div>
     <div class="inner">
       <span class="eyebrow" data-reveal>The principle</span>
       <h2 class="display principle__lead">
@@ -681,8 +664,7 @@
   </section>
 
   <!-- 3 / 4  CHAPTER 01 -->
-  <section class="scene t-olive" data-label="01 Transition">
-    <div class="bg" aria-hidden="true"><div class="stars" data-stars="46"></div></div>
+  <section class="scene t-teal" data-label="01 Transition">
     <div class="inner">
       <div class="opener">
         <div class="num" data-reveal="zoom">01</div>
@@ -694,8 +676,7 @@
       <p class="lead" data-reveal style="--d:.6s">Military service gives people a mission, a structure and a team. Leaving it can mean losing all three at once, often while also starting a new job, moving home and supporting a family.</p>
     </div>
   </section>
-  <section class="scene t-olive s-points" data-label="01 Transition">
-    <div class="bg" aria-hidden="true"><div class="stripes"></div></div>
+  <section class="scene t-teal s-points" data-label="01 Transition">
     <div class="inner">
       <div class="kicker" data-reveal><b>01</b><span>What makes the transition hard</span></div>
       <ul class="points" data-deck>
@@ -711,7 +692,6 @@
 
   <!-- 5 / 6  CHAPTER 02 -->
   <section class="scene t-royal" data-label="02 Stability">
-    <div class="bg" aria-hidden="true"><div class="stars" data-stars="46"></div></div>
     <div class="inner">
       <div class="opener">
         <div class="num" data-reveal="zoom">02</div>
@@ -724,7 +704,6 @@
     </div>
   </section>
   <section class="scene t-royal s-points" data-label="02 Stability">
-    <div class="bg" aria-hidden="true"><div class="stripes"></div></div>
     <div class="inner">
       <div class="kicker" data-reveal><b>02</b><span>Why stability matters</span></div>
       <ul class="points" data-deck>
@@ -740,7 +719,6 @@
 
   <!-- 7 BAND -->
   <section class="scene s-band" data-label="In every conversation">
-    <div class="bg" aria-hidden="true"><div class="marquee"><div>★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ </div><div>★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ </div><div>★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ </div><div>★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ </div></div></div>
     <div class="inner">
       <h2 class="display">
         <span data-reveal="clip" style="--d:0s">Listen first.</span>
@@ -752,7 +730,6 @@
 
   <!-- 8 / 9  CHAPTER 03 -->
   <section class="scene t-steel" data-label="03 Communication">
-    <div class="bg" aria-hidden="true"><div class="stars" data-stars="46"></div></div>
     <div class="inner">
       <div class="opener">
         <div class="num" data-reveal="zoom">03</div>
@@ -765,7 +742,6 @@
     </div>
   </section>
   <section class="scene t-steel s-points" data-label="03 Communication">
-    <div class="bg" aria-hidden="true"><div class="stripes"></div></div>
     <div class="inner">
       <div class="kicker" data-reveal><b>03</b><span>How to communicate with care</span></div>
       <ul class="points" data-deck>
@@ -781,7 +757,6 @@
 
   <!-- 10 PHRASES (cards advance one at a time before the scene changes) -->
   <section class="scene t-plum s-phrases" data-label="03 Words that matter" data-phrases>
-    <div class="bg glow" aria-hidden="true"></div>
     <div class="inner">
       <div class="ph__top">
         <h2 class="display" data-reveal="clip">Words that build, words that break</h2>
@@ -806,7 +781,6 @@
 
   <!-- 11 / 12  CHAPTER 04 -->
   <section class="scene t-wine" data-label="04 Perspective">
-    <div class="bg" aria-hidden="true"><div class="stars" data-stars="46"></div></div>
     <div class="inner">
       <div class="opener">
         <div class="num" data-reveal="zoom">04</div>
@@ -819,7 +793,6 @@
     </div>
   </section>
   <section class="scene t-wine s-points" data-label="04 Perspective">
-    <div class="bg" aria-hidden="true"><div class="stripes"></div></div>
     <div class="inner">
       <div class="kicker" data-reveal><b>04</b><span>Why assumptions get in the way</span></div>
       <ul class="points" data-deck>
@@ -834,8 +807,7 @@
   </section>
 
   <!-- 13 / 14  CHAPTER 05 -->
-  <section class="scene t-teal" data-label="05 Respect">
-    <div class="bg" aria-hidden="true"><div class="stars" data-stars="46"></div></div>
+  <section class="scene t-indigo" data-label="05 Respect">
     <div class="inner">
       <div class="opener">
         <div class="num" data-reveal="zoom">05</div>
@@ -847,8 +819,7 @@
       <p class="lead" data-reveal style="--d:.6s">Veterans want to be treated as capable adults making important decisions. Too much sympathy can feel patronising. Respect shows up as competence, honesty and professionalism.</p>
     </div>
   </section>
-  <section class="scene t-teal s-points" data-label="05 Respect">
-    <div class="bg" aria-hidden="true"><div class="stripes"></div></div>
+  <section class="scene t-indigo s-points" data-label="05 Respect">
     <div class="inner">
       <div class="kicker" data-reveal><b>05</b><span>Showing respect without overdoing sympathy</span></div>
       <div class="compare" data-deck>
@@ -880,7 +851,6 @@
 
   <!-- 15 / 16  CHAPTER 06 -->
   <section class="scene t-navy" data-label="06 Trust">
-    <div class="bg" aria-hidden="true"><div class="stars" data-stars="40"></div><svg class="bigstar bigstar--gold" viewBox="0 0 100 100"><polygon fill="none" stroke="currentColor" stroke-width="1.2" points="50,3 61,37 97,37 68,58 79,93 50,72 21,93 32,58 3,37 39,37"/><polygon fill="currentColor" opacity=".35" points="50,22 56,41 76,41 60,53 66,72 50,61 34,72 40,53 24,41 44,41"/></svg></div>
     <div class="inner">
       <div class="opener">
         <div class="num" data-reveal="zoom">06</div>
@@ -893,7 +863,6 @@
     </div>
   </section>
   <section class="scene t-navy s-points s-ladder" data-label="06 Trust">
-    <div class="bg" aria-hidden="true"><div class="rings"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width=".4"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray=".5 2.3"/><path d="M50 2v8M50 90v8M2 50h8M90 50h8" stroke="currentColor" stroke-width=".8"/><polygon points="50,14 53,50 50,86 47,50" fill="currentColor" opacity=".5"/></svg><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width=".4"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray=".5 2.3"/><path d="M50 2v8M50 90v8M2 50h8M90 50h8" stroke="currentColor" stroke-width=".8"/><polygon points="50,14 53,50 50,86 47,50" fill="currentColor" opacity=".5"/></svg></div></div>
     <div class="inner">
       <div class="kicker" data-reveal><b>06</b><span>Six steps to earning trust</span></div>
       <div class="ladder" data-deck>
@@ -910,7 +879,6 @@
 
   <!-- 17 WORKPLACE CONNECTION -->
   <section class="scene t-khaki s-connect" data-label="Workplace connection">
-    <div class="bg" aria-hidden="true"><svg class="bigstar" viewBox="0 0 100 100"><polygon fill="none" stroke="currentColor" stroke-width="1.2" points="50,3 61,37 97,37 68,58 79,93 50,72 21,93 32,58 3,37 39,37"/><polygon fill="currentColor" opacity=".35" points="50,22 56,41 76,41 60,53 66,72 50,61 34,72 40,53 24,41 44,41"/></svg></div>
     <div class="inner">
       <span class="eyebrow" data-reveal>Workplace connection</span>
       <h2 class="display" data-reveal="clip" style="--d:.15s">The people behind the service</h2>
@@ -926,7 +894,6 @@
 
   <!-- 18 CLOSING -->
   <section class="scene t-midnight s-closing" data-label="Remember">
-    <div class="bg" aria-hidden="true"><div class="stars" data-stars="34"></div></div>
     <div class="inner">
       <h2 class="display">
         <span data-reveal="clip" style="display:block">Service earned.</span>
@@ -939,7 +906,7 @@
 
   <!-- 19 END CREDITS -->
   <section class="scene s-credits" data-label="End credits">
-    <div class="bg" aria-hidden="true"><div class="flag" data-flag></div><div class="stars" data-stars="40"></div></div>
+    <div class="bg" aria-hidden="true"><div class="flag" data-flag></div></div>
     <div class="inner">
       <div class="credits">
         <p class="credits__label" data-reveal style="--d:.1s">End credits</p>
@@ -1185,6 +1152,7 @@
     const d = { box, items, scene, k: 0, on: false, busy: false };
     d.place = () => {
       track.style.transform = d.on ? `translateX(calc(${-d.k} * (100% + 14px)))` : "";
+      items.forEach((it, j) => it.classList.toggle("is-current", !d.on || j === d.k));
       nav.querySelector("span").textContent = `${d.k + 1} / ${items.length}`;
     };
     d.move = (dir) => {
@@ -1203,6 +1171,8 @@
     scene.addEventListener("enter", (e) => { d.k = e.detail > 0 || !d.on ? 0 : items.length - 1; d.place(); });
     return d;
   });
+
+  document.querySelectorAll(".points li, .compare__col, .note, .value, .rung, .card").forEach((el) => el.classList.add("fx"));
 
   const fit = () => {
     decks.forEach((d) => { d.box.classList.remove("is-deck"); d.on = false; d.place(); });
