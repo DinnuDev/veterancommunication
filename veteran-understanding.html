@@ -493,6 +493,16 @@
      ========================================================= */
   .t-navy     { --bg: #0d1a33; --ink: #0a1429; --line: rgba(210, 225, 255, 0.14); --muted: #9ba8c2; --soft: #d6dcea; --brass: #e4b85c; }
   .t-midnight { --bg: #070d1c; --ink: #0b1428; --line: rgba(210, 225, 255, 0.14); --muted: #9ba8c2; --soft: #d6dcea; --brass: #e8bd5f; }
+  .t-copper   { --bg: #4a2a1c; --ink: #351d13; --line: rgba(255, 230, 210, 0.15); --muted: #cfae98; --soft: #f3e4d8; --brass: #f2c46d; }
+  .opener--solo { grid-template-columns: minmax(0, 1fr); }
+  .opener--solo h2 { max-width: 16ch; }
+  .family__why {
+    margin-top: clamp(14px, 3vh, 26px); margin-left: auto; max-width: 720px;
+    padding: clamp(12px, 2.2vh, 18px) 22px; border-left: 3px solid var(--brass);
+    background: color-mix(in srgb, var(--brass) 12%, transparent);
+    color: var(--soft); font-size: clamp(14px, min(1.4vw, 2.3vh), 17px);
+  }
+  .family__why b { color: var(--brass); }
   .t-indigo   { --bg: #24275a; --ink: #1a1c45; --line: rgba(225, 228, 255, 0.15); --muted: #aab0dc; --soft: #e3e5f7; --brass: #efc468; }
   .t-royal    { --bg: #12306b; --ink: #0c2453; --line: rgba(220, 232, 255, 0.16); --muted: #a9bbe0; --soft: #e1e8f7; --brass: #f0c566; }
   .t-steel    { --bg: #1b2833; --ink: #131e27; --line: rgba(220, 235, 245, 0.14); --muted: #9eb0bd; --soft: #dbe4ea; --brass: #e0b65e; }
@@ -630,6 +640,33 @@
       </h1>
       <p data-reveal style="--d:1.2s">Understanding, respecting and earning the trust of the veterans and military families we serve.</p>
       <div class="begin" data-reveal style="--d:1.6s">Scroll to begin<i></i></div>
+    </div>
+  </section>
+
+  <!-- FAMILY LIFE -->
+  <section class="scene t-copper" data-label="Family life">
+    <div class="inner">
+      <div class="opener opener--solo">
+        <div>
+          <span class="eyebrow" data-reveal style="--d:.15s">Family life</span>
+          <h2 class="display" data-reveal="clip" style="--d:.25s">How can military service affect family life?</h2>
+        </div>
+      </div>
+      <p class="lead" data-reveal style="--d:.6s">Service doesn't only shape the person who serves. Spouses, children and parents share the moves, the absences and the sacrifices, and those experiences often shape a family's finances and decisions long after service ends.</p>
+      <p class="family__why" data-reveal style="--d:.9s"><b>Why it matters to us:</b> for a family that has moved again and again, a home can mean roots, stability and a fresh start.</p>
+    </div>
+  </section>
+  <section class="scene s-points t-copper" data-label="Family life">
+    <div class="inner">
+      <div class="kicker" data-reveal><b>&#9733;</b><span>How service shapes family life</span></div>
+      <ul class="points" data-deck>
+        <li data-reveal="tilt" style="--d:.1s"><h3><small>A</small>Frequent moves</h3><p>Relocating every few years means new homes, new schools and new communities, and starting over each time.</p></li>
+        <li data-reveal="tilt" style="--d:.2s"><h3><small>B</small>Deployments and absences</h3><p>Months apart leave one parent running the household alone, and birthdays and milestones are often missed.</p></li>
+        <li data-reveal="tilt" style="--d:.3s"><h3><small>C</small>Spouse careers and income</h3><p>Frequent moves make it hard for spouses to build steady careers, which can affect household income and credit history.</p></li>
+        <li data-reveal="tilt" style="--d:.4s"><h3><small>D</small>Children's adjustment</h3><p>Changing schools and friendships, and worrying about a parent who is away, asks a lot of military children.</p></li>
+        <li data-reveal="tilt" style="--d:.5s"><h3><small>E</small>Coming home</h3><p>Reintegration means relearning roles and routines after time apart. It takes patience from everyone in the family.</p></li>
+        <li data-reveal="tilt" style="--d:.6s"><h3><small>F</small>Health and caregiving</h3><p>When a service member is injured or ill, loved ones may become caregivers, changing work, time and finances.</p></li>
+      </ul>
     </div>
   </section>
 
