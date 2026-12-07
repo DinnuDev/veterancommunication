@@ -39,7 +39,8 @@
     -webkit-font-smoothing: antialiased;
   }
   ::selection { background: var(--brass); color: var(--ink); }
-  h1, h2, h3, p, q, li { overflow-wrap: break-word; }
+  p, q, li { overflow-wrap: break-word; }
+  h1, h2, h3, .display, .credits li { overflow-wrap: normal; word-break: normal; hyphens: manual; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
   /* =========================================================
@@ -1348,6 +1349,38 @@
 
   document.querySelectorAll(".points li, .compare__col, .note, .value, .rung, .card").forEach((el) => el.classList.add("fx"));
 
+  /* Headings: if the device's font is wider than expected, shrink a heading
+     until its longest word fits its column (words are never split). */
+  const widestWord = (h) => {
+    let w = 0;
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const re = /\S+/g; let m;
+      while ((m = re.exec(n.data))) {
+        const r = document.createRange();
+        r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+        w = Math.max(w, r.getBoundingClientRect().width);
+      }
+    }
+    return w;
+  };
+  const fitHeadings = () => {
+    document.querySelectorAll("h1, h2, h3, .credits li").forEach((h) => {
+      h.style.fontSize = ""; h.style.maxWidth = "";
+      if (!h.clientWidth) return;
+      const tooWide = () => Math.max(widestWord(h), h.scrollWidth) > h.clientWidth + 1;
+      if (!tooWide()) return;
+      h.style.maxWidth = "none";                    /* first, use the whole column */
+      let size = parseFloat(getComputedStyle(h).fontSize), guard = 0;
+      while (tooWide() && size > 14 && guard++ < 40) {
+        size *= 0.96;                               /* then shrink until the longest word fits */
+        h.style.fontSize = `${size.toFixed(1)}px`;
+      }
+    });
+  };
+  fitHeadings();
+
   const fit = () => {
     decks.forEach((d) => { d.box.classList.remove("is-deck"); d.on = false; d.place(); });
     decks.forEach((d) => {
@@ -1360,8 +1393,9 @@
     });
   };
   let fitTimer;
-  window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 120); });
+  window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fitHeadings(); fit(); }, 120); });
   fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitHeadings(); fit(); });
 
   /* Wheel / trackpad: one gesture = one transition (trackpad momentum is ignored) */
   let lastWheel = 0, lastAbs = 0;
