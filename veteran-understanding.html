@@ -513,6 +513,60 @@
   .s-connect.t-khaki { background: var(--paper); }
 
 
+  /* ---------- Subtle background shapes ----------
+     Faint rings, an outlined square and a soft glow, placed differently
+     per section, drifting slowly. Paused when the section is off-screen. */
+  .scene { --shape: rgba(255, 255, 255, 0.075); }
+  .s-principle, .s-connect { --shape: rgba(12, 12, 13, 0.08); }
+  .shapes .sh { position: absolute; display: block; }
+  .sh-ring {
+    width: 72vmin; aspect-ratio: 1; border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 calc(3.4vmin - 1px), var(--shape) calc(3.4vmin - 1px) 3.4vmin);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, #000 35%, transparent 70%);
+            mask-image: radial-gradient(circle, #000 0%, #000 35%, transparent 70%);
+    animation: shDrift 26s ease-in-out infinite alternate;
+  }
+  .sh-square {
+    width: 26vmin; aspect-ratio: 1; border-radius: 3vmin;
+    border: 1px solid var(--shape);
+    background: color-mix(in srgb, var(--brass) 4%, transparent);
+    animation: shTurn 38s ease-in-out infinite alternate;
+  }
+  .sh-glow {
+    width: 34vmin; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--brass) 14%, transparent), transparent 65%);
+    animation: shDrift 22s ease-in-out infinite alternate-reverse;
+  }
+  .s-principle .sh-glow, .s-connect .sh-glow { background: radial-gradient(circle, rgba(154, 109, 29, 0.14), transparent 65%); }
+  @keyframes shDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(3vmin, -4vmin, 0); } }
+  @keyframes shTurn  { from { transform: rotate(14deg) translate3d(0, 0, 0); } to { transform: rotate(32deg) translate3d(-2vmin, 3vmin, 0); } }
+  .v0 .sh-ring { right: -18vmin; top: -16vmin; }
+  .v0 .sh-square { left: 6vw; bottom: 9vh; }
+  .v0 .sh-glow { left: 38vw; top: 8vh; }
+  .v1 .sh-ring { left: -22vmin; bottom: -24vmin; }
+  .v1 .sh-square { right: 9vw; top: 12vh; }
+  .v1 .sh-glow { right: 26vw; bottom: 4vh; }
+  .v2 .sh-ring { right: -14vmin; bottom: -26vmin; }
+  .v2 .sh-square { left: 44vw; top: 6vh; }
+  .v2 .sh-glow { left: -6vmin; top: 20vh; }
+
+  /* ---------- Dot navigation: quiet until hovered ---------- */
+  .dots { opacity: 0.3; transition: opacity 0.45s ease; }
+  .dots:hover, .dots:focus-within { opacity: 1; }
+  .dots button { position: relative; }
+  .dots button::before { width: 5px; height: 5px; }
+  .dots button:hover::before { opacity: 0.85; transform: scale(1.5); }
+  .dots button[aria-current="true"]::before { transform: scale(1.6); }
+  .dots button::after {
+    content: attr(data-name);
+    position: absolute; right: 26px; top: 50%;
+    white-space: nowrap; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #fff;
+    opacity: 0; transform: translate(6px, -50%);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+  .dots button:hover::after, .dots button:focus-visible::after { opacity: 0.9; transform: translate(0, -50%); }
+
   /* ---------- Card transitions ----------
      Entry: each card tilts/fades in (data-reveal). Hover: lift, gold edge
      and a light sheen. Decks: neighbouring cards dim and shrink. */
@@ -1076,6 +1130,11 @@
     });
   }
 
+  /* Subtle shapes behind every plain section */
+  [...document.querySelectorAll(".scene:not(.s-intro):not(.s-credits)")].forEach((sc, i) => {
+    sc.insertAdjacentHTML("afterbegin", `<div class="bg shapes v${i % 3}" aria-hidden="true"><i class="sh sh-ring"></i><i class="sh sh-square"></i><i class="sh sh-glow"></i></div>`);
+  });
+
   const labelEl = document.querySelector("[data-label]");
   const countEl = document.querySelector("[data-count]");
   document.querySelector("[data-total]").textContent = pad(N);
@@ -1083,7 +1142,7 @@
   /* Dot navigation */
   const dotsNav = document.querySelector(".dots");
   dotsNav.innerHTML = scenes.map((s, i) =>
-    `<button type="button" data-i="${i}" aria-label="Go to section ${i + 1}: ${s.dataset.label}"></button>`).join("");
+    `<button type="button" data-i="${i}" data-name="${s.dataset.label}" aria-label="Go to section ${i + 1}: ${s.dataset.label}"></button>`).join("");
   const dots = [...dotsNav.children];
   dotsNav.addEventListener("click", (e) => {
     const b = e.target.closest("button");
