@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1429">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <title>Behind Every Loan Is a Life | Serving Veterans with Understanding</title>
 <meta name="claude:search" content="A one-screen, slide-to-slide employee learning module from NewDay USA on serving veterans and military families with empathy, patience and respect. Each slide burns away like a sheet of paper, with a charred edge and a thin ember line, to reveal the next, and going back re-forms it from the embers. A WebGL shader flag waves on the opening slide; headings shatter and re-form letter by letter, cards stack, phrases strike through and rewrite, and a trust ladder lights step by step. Navigate by scroll, swipe, arrow keys or the dot menu.">
 <meta name="description" content="Employee learning module: understanding the veterans we serve, with empathy, patience and respect.">
@@ -22,7 +27,16 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#0a1429}
 body{color:var(--paper);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 ::selection{background:var(--brass);color:var(--ink)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+a{touch-action:manipulation}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+/* motion tokens: strong custom curves instead of the built-in eases */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
+/* browser surfaces carry the palette too */
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:4px}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+q{quotes:"\201C" "\201D"}
 .display{font-family:var(--display);font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.92}
 .eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
 .eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
@@ -39,19 +53,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero .shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(6,12,28,.55),rgba(6,12,28,.2) 55%,rgba(6,12,28,.6)),linear-gradient(180deg,rgba(6,12,28,.25),rgba(6,12,28,.55))}
 .hero .inner{position:relative}
 .progress{position:fixed;inset:0 0 auto;height:3px;z-index:60;background:var(--brass);transform-origin:0 50%;transform:scaleX(0)}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,56px);
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:max(22px,env(safe-area-inset-top)) max(clamp(20px,4vw,56px),env(safe-area-inset-right)) 22px max(clamp(20px,4vw,56px),env(safe-area-inset-left));
   font-size:12px;letter-spacing:.18em;text-transform:uppercase;mix-blend-mode:difference;color:#fff;pointer-events:none}
 .topbar b{font-weight:800}.topbar span{color:#bbb}
 .dots{position:fixed;right:clamp(14px,2.2vw,30px);top:50%;z-index:50;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;mix-blend-mode:difference;opacity:.35;transition:opacity .4s}
-.dots:hover,.dots:focus-within{opacity:1}
+.dots:focus-within{opacity:1}
+@media (hover:hover) and (pointer:fine){.dots:hover{opacity:1}.dots button:hover::after{opacity:.9;transform:translate(0,-50%)}}
 .dots button{width:22px;height:18px;display:grid;place-items:center;position:relative}
-.dots button::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff;opacity:.4;transition:transform .4s,opacity .4s}
+.dots button::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff;opacity:.4;transition:transform .3s var(--ease-out),opacity .3s var(--ease-out)}
 .dots button[aria-current=true]::before{opacity:1;transform:scale(1.7)}
 .dots button::after{content:attr(data-name);position:absolute;right:26px;top:50%;white-space:nowrap;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:0;transform:translate(6px,-50%);transition:.3s;pointer-events:none}
-.dots button:hover::after,.dots button:focus-visible::after{opacity:.9;transform:translate(0,-50%)}
-.counter{position:fixed;left:clamp(20px,4vw,56px);bottom:22px;z-index:50;font-size:12px;letter-spacing:.2em;color:#fff;mix-blend-mode:difference;font-variant-numeric:tabular-nums}
+.dots button:focus-visible::after{opacity:.9;transform:translate(0,-50%)}
+.counter{position:fixed;left:max(clamp(20px,4vw,56px),env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:50;font-size:12px;letter-spacing:.2em;color:#fff;mix-blend-mode:difference;font-variant-numeric:tabular-nums}
 .counter b{font-weight:800}
-.hint{position:fixed;right:clamp(20px,4vw,56px);bottom:22px;z-index:50;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#fff;mix-blend-mode:difference;opacity:.6}
+.hint{position:fixed;right:max(clamp(20px,4vw,56px),env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:50;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#fff;mix-blend-mode:difference;opacity:.6}
 @media(max-width:640px){.dots,.hint,.topbar span{display:none}.counter{bottom:14px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -138,7 +153,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .deck-clip{overflow:hidden;flex-shrink:0}
 .deck-nav{display:none;align-items:center;gap:14px;margin-top:clamp(12px,2.5vh,20px);font-size:13px;letter-spacing:.16em;color:var(--muted);font-variant-numeric:tabular-nums}
 .deck-clip.on+.deck-nav{display:flex}
-.deck-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:18px}
+.deck-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:18px;transition:background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease,transform .16s var(--ease-out)}
+.deck-nav button:disabled{opacity:.3;cursor:default}
 </style>
 
 <main class="stage" id="stage">
@@ -213,8 +229,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stackbox p{color:var(--muted);font-size:clamp(15px,1.4vw,18px);max-width:58ch}
 .stepn{font-size:13px;letter-spacing:.18em;color:var(--muted);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:center}
 .stepnav{display:flex;align-items:center;gap:14px;margin-top:clamp(28px,5vh,48px)}
-.stepnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:18px;transition:background .3s,color .3s,opacity .3s}
-.stepnav button:hover:not(:disabled),.stepnav button:focus-visible{background:var(--brass);color:var(--ink);border-color:var(--brass);outline:none}
+.stepnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:18px;transition:background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease,transform .16s var(--ease-out)}
+.stepnav button:active:not(:disabled),.deck-nav button:active,.restart:active{transform:scale(.97)}
+.stepnav button:focus-visible{background:var(--brass);color:var(--ink);border-color:var(--brass);outline:none}
+@media (hover:hover) and (pointer:fine){.stepnav button:hover:not(:disabled),.deck-nav button:hover{background:var(--brass);color:var(--ink);border-color:var(--brass)}.restart:hover{background:var(--brass);color:var(--ink)}.qr:hover .f{transform:translateY(-4px)}}
 .stepnav button:disabled{opacity:.3;cursor:default}
 </style>
 <section class="slide t-teal" data-bg="#12363f" data-label="01 Transition" data-anim="stack">
@@ -385,9 +403,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ladder::before,.ladder .fill{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:2px}
 .ladder::before{background:var(--line)}
 .ladder .fill{background:var(--brass);transform-origin:top;transform:scaleY(0)}
-.rung{display:grid;grid-template-columns:44px minmax(0,1fr);gap:24px;align-items:start;opacity:.3;transition:opacity .5s}
+.rung{display:grid;grid-template-columns:44px minmax(0,1fr);gap:24px;align-items:start;opacity:.3;transition:opacity .45s var(--ease-out)}
 .rung.on{opacity:1}
-.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);position:relative;z-index:1;transition:all .5s}
+.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);position:relative;z-index:1;transition:background-color .45s var(--ease-out),border-color .45s var(--ease-out),color .45s var(--ease-out)}
 .rung.on .dot{border-color:var(--brass);background:var(--brass);color:var(--ink)}
 .rung h3{font-size:clamp(16px,min(2vw,3.2vh),24px);font-weight:800;letter-spacing:-.01em;margin-top:6px}
 .rung p{color:var(--muted);font-size:clamp(13px,min(1.2vw,2.1vh),15px)}
@@ -448,14 +466,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .names{list-style:none;display:grid;gap:clamp(4px,1.2vh,12px)}
 .names li{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(20px,min(5.2vw,6vh),62px);line-height:1.05;letter-spacing:-.02em}
 .qr{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,16px);color:var(--paper);text-decoration:none}
-.qr .f{display:block;background:#fff;border-radius:14px;padding:clamp(10px,1.6vh,16px);box-shadow:0 0 0 1px rgba(214,165,74,.55),0 18px 50px rgba(0,0,0,.45);transition:transform .4s}
-.qr:hover .f,.qr:focus-visible .f{transform:translateY(-4px)}
+.qr .f{display:block;background:#fff;border-radius:14px;padding:clamp(10px,1.6vh,16px);box-shadow:0 0 0 1px rgba(214,165,74,.55),0 18px 50px rgba(0,0,0,.45);transition:transform .3s var(--ease-out)}
+.qr:focus-visible .f{transform:translateY(-4px)}
 .qr svg{display:block;width:clamp(100px,min(15vw,22vh),200px);height:auto}
 .qr b{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
 .qr small{font-size:13px;color:var(--muted)}
 .thanks{margin-top:clamp(14px,3.6vh,34px);color:var(--muted);font-size:clamp(14px,min(1.5vw,2.4vh),18px)}
-.restart{margin-top:clamp(14px,4vh,36px);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;padding:14px 28px;border:1px solid var(--line);border-radius:999px;transition:background .3s,color .3s}
-.restart:hover,.restart:focus-visible{background:var(--brass);color:var(--ink);outline:none}
+.restart{margin-top:clamp(14px,4vh,36px);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;padding:14px 28px;border:1px solid var(--line);border-radius:999px;transition:background-color .2s ease,color .2s ease,transform .16s var(--ease-out)}
+.restart:focus-visible{background:var(--brass);color:var(--ink)}
 @media(max-width:760px){.cgrid{gap:16px}.names li{font-size:clamp(17px,min(6.2vw,5vh),34px)}.qr svg{width:clamp(78px,24vw,130px)}.qr small{display:none}}
 </style>
 <section class="slide t-midnight closing" data-bg="#070d1c" data-label="Remember" data-anim="closing">
@@ -492,6 +510,7 @@ slides.forEach((s) => { if (s.dataset.bg !== "flag") s.style.setProperty("--bg",
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
 /* ===================== WebGL background: shader flag + liquid wipes ===================== */
+gsap.config({ nullTargetWarn: false });   /* entrance timelines ask for parts some slides do not have */
 /* ===================== hero: WebGL shader flag (cloth wave + pointer ripple) ===================== */
 const FLAG = (() => {
   const cv = $("#gl"), gl = cv.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
@@ -621,7 +640,8 @@ $$("[data-deck]").forEach((box) => {
   nav.innerHTML = '<button type="button" aria-label="Previous">&larr;</button><span></span><button type="button" aria-label="Next">&rarr;</button>';
   clip.after(nav);
   const d = { box, clip, nav, items: [...box.children], on: false, k: 0 };
-  d.place = (anim) => { gsap.to(box, { x: d.on ? -d.k * (clip.clientWidth + 14) : 0, duration: anim ? .7 : 0, ease: "expo.out" }); nav.querySelector("span").textContent = `${d.k + 1} / ${d.items.length}`;
+  d.place = (anim) => {
+    { const [pb, nb] = nav.querySelectorAll("button"); pb.disabled = d.k <= 0; nb.disabled = d.k >= d.items.length - 1; } gsap.to(box, { x: d.on ? -d.k * (clip.clientWidth + 14) : 0, duration: anim ? .7 : 0, ease: "expo.out" }); nav.querySelector("span").textContent = `${d.k + 1} / ${d.items.length}`;
     d.items.forEach((it, j) => gsap.to(it, { opacity: !d.on || j === d.k ? 1 : .3, duration: anim ? .5 : 0 })); };
   const [pb, nb] = nav.querySelectorAll("button"); pb.onclick = () => side(-1); nb.onclick = () => side(1);
   decks.set(box.closest(".slide"), d);
