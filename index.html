@@ -9,12 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <title>Behind Every Loan Is a Life | Serving Veterans with Understanding</title>
-<meta name="claude:search" content="A one-screen, slide-to-slide employee learning module from NewDay USA on serving veterans and military families with empathy, patience and respect. Each slide burns away like a sheet of paper, with a charred edge and a thin ember line, to reveal the next, and going back re-forms it from the embers. A WebGL shader flag waves on the opening slide; headings shatter and re-form letter by letter, cards stack, phrases strike through and rewrite, and a trust ladder lights step by step. Navigate by scroll, swipe, arrow keys or the dot menu.">
+<meta name="claude:search" content="A one-screen, slide-to-slide employee learning module from NewDay USA on serving veterans and military families with empathy, patience and respect, built in three.js: a 3D cloth flag on a brass pole opens it, every slide has its own lit 3D sculpture along a curving path, and changing slide flies the camera to the next one. Navigate by scroll, swipe, arrow keys or the dot menu.">
 <meta name="description" content="Employee learning module: understanding the veterans we serve, with empathy, patience and respect.">
+<script>(function(){try{var c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))throw 0}catch(e){document.documentElement.classList.add("no3d")}})()</script>
 <style>
 /* VOICE: the original module, word for word: steady, editorial, respectful.
-   IDEA: a single stage where each slide is a sheet that burns away to reveal the next; going back, the sheet re-forms from its embers.
-   PICTURE: a WebGL shader flag on the opener; an SVG burn filter (scorch, char edge, ember line) between slides; kinetic Arial Black headlines.
+   IDEA: one continuous three.js world; each slide is a station along a curving path and changing slide flies the camera to the next.
+   PICTURE: a lit 3D cloth flag on the opener; a 3D sculpture per slide (house, star, gyroscope, coins, rings, medal, shield, stairs, folded flag); gold dust; kinetic Arial Black headlines.
    COLOUR and TYPE: the original tokens (ink, paper, brass, chapter grounds); Arial Black display + Inter-style sans.
    LAYOUT: fixed stage, one slide at a time; top bar, progress line, dot menu, counter and hint as in the original. */
 :root{
@@ -48,46 +49,34 @@ q{quotes:"\201C" "\201D"}
 <body>
 
 <style>
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero .shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(6,12,28,.55),rgba(6,12,28,.2) 55%,rgba(6,12,28,.6)),linear-gradient(180deg,rgba(6,12,28,.25),rgba(6,12,28,.55))}
 .hero .inner{position:relative}
 .progress{position:fixed;inset:0 0 auto;height:3px;z-index:60;background:var(--brass);transform-origin:0 50%;transform:scaleX(0)}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:max(22px,env(safe-area-inset-top)) max(clamp(20px,4vw,56px),env(safe-area-inset-right)) 22px max(clamp(20px,4vw,56px),env(safe-area-inset-left));
   font-size:12px;letter-spacing:.18em;text-transform:uppercase;mix-blend-mode:difference;color:#fff;pointer-events:none}
 .topbar b{font-weight:800}.topbar span{color:#bbb}
-.dots{position:fixed;right:clamp(14px,2.2vw,30px);top:50%;z-index:50;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;mix-blend-mode:difference;opacity:.35;transition:opacity .4s}
-.dots:focus-within{opacity:1}
-@media (hover:hover) and (pointer:fine){.dots:hover{opacity:1}.dots button:hover::after{opacity:.9;transform:translate(0,-50%)}}
-.dots button{width:22px;height:18px;display:grid;place-items:center;position:relative}
-.dots button::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff;opacity:.4;transition:transform .3s var(--ease-out),opacity .3s var(--ease-out)}
-.dots button[aria-current=true]::before{opacity:1;transform:scale(1.7)}
-.dots button::after{content:attr(data-name);position:absolute;right:26px;top:50%;white-space:nowrap;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:0;transform:translate(6px,-50%);transition:.3s;pointer-events:none}
-.dots button:focus-visible::after{opacity:.9;transform:translate(0,-50%)}
+/* 3D dot menu: metal beads on a rail; the current slide is a lit gold bead; hovering magnifies the beads near the pointer */
+.dots{position:fixed;right:clamp(12px,2vw,28px);top:50%;z-index:50;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px;padding:8px 0;perspective:520px;perspective-origin:100% 50%;opacity:.7;transition:opacity .4s}
+.dots::before{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;margin-left:-1px;border-radius:2px;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.22));box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+.dots:hover,.dots:focus-within{opacity:1}
+.dots button{--m:0;width:28px;height:19px;display:grid;place-items:center;position:relative;transform-style:preserve-3d;transform:translateX(calc(var(--m)*-7px)) translateZ(calc(var(--m)*44px));transition:transform .3s var(--ease-out)}
+.dots button::before{content:"";width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fff 0 9%,#dfe3ea 20%,#8b93a6 56%,#3a4052 88%,#262a37);
+  box-shadow:0 2px 3px rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.35);transform:scale(calc(1 + var(--m)*.75));transition:transform .3s var(--ease-out)}
+.dots button[aria-current=true]::before{width:11px;height:11px;
+  background:radial-gradient(circle at 34% 28%,#fffaf0 0 9%,#ffe2a1 20%,#e0a541 54%,#8a5d16 86%,#5a3c0c);
+  box-shadow:0 0 0 2px rgba(10,14,28,.55),0 0 0 3.5px rgba(242,196,109,.75),0 0 14px rgba(242,196,109,.55),0 3px 5px rgba(0,0,0,.55)}
+.dots button::after{content:attr(data-name);position:absolute;right:34px;top:50%;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;
+  padding:6px 11px;border-radius:999px;background:linear-gradient(180deg,rgba(30,36,56,.92),rgba(10,14,28,.92));border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);
+  opacity:0;transform-origin:100% 50%;transform:translate(8px,-50%) rotateY(-55deg);transition:opacity .25s ease,transform .35s var(--ease-out);pointer-events:none}
+@media (hover:hover) and (pointer:fine){.dots button:hover::after{opacity:1;transform:translate(0,-50%) rotateY(-14deg)}}
+.dots button:focus-visible::after{opacity:1;transform:translate(0,-50%) rotateY(-14deg)}
+.dots button:focus-visible{outline:none}.dots button:focus-visible::before{outline:2px solid var(--brass);outline-offset:2px}
 .counter{position:fixed;left:max(clamp(20px,4vw,56px),env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:50;font-size:12px;letter-spacing:.2em;color:#fff;mix-blend-mode:difference;font-variant-numeric:tabular-nums}
 .counter b{font-weight:800}
 .hint{position:fixed;right:max(clamp(20px,4vw,56px),env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:50;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#fff;mix-blend-mode:difference;opacity:.6}
 @media(max-width:640px){.dots,.hint,.topbar span{display:none}.counter{bottom:14px}}
 </style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="burn" x="0" y="0" width="1" height="1" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-    <feImage id="burnMap" x="0" y="0" width="1366" height="820" preserveAspectRatio="none" result="map"/>
-    <feColorMatrix in="map" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="v"/>
-    <feComponentTransfer in="v" result="keep"><feFuncA id="fKeep" type="linear" slope="60" intercept="4"/></feComponentTransfer>
-    <feComponentTransfer in="v" result="inner"><feFuncA id="fIn" type="linear" slope="60" intercept=".5"/></feComponentTransfer>
-    <feComponentTransfer in="v" result="charM"><feFuncA id="fChar" type="linear" slope="60" intercept="6.2"/></feComponentTransfer>
-    <feComponentTransfer in="v" result="embM"><feFuncA id="fEmb" type="linear" slope="60" intercept="8.2"/></feComponentTransfer>
-    <feComposite in="keep" in2="inner" operator="out" result="scorchBand"/>
-    <feComposite in="charM" in2="keep" operator="out" result="charBand"/>
-    <feComposite in="embM" in2="charM" operator="out" result="embBand"/>
-    <feComposite in="SourceGraphic" in2="keep" operator="in" result="paper"/>
-    <feFlood flood-color="#3b200c" flood-opacity=".6"/><feComposite in2="scorchBand" operator="in"/><feGaussianBlur stdDeviation="6" result="scorch"/>
-    <feComposite in="scorch" in2="keep" operator="in" result="scorchIn"/>
-    <feFlood flood-color="#160b05"/><feComposite in2="charBand" operator="in" result="char"/>
-    <feFlood flood-color="#ffb35c"/><feComposite in2="embBand" operator="in" result="emb"/>
-    <feGaussianBlur in="emb" stdDeviation="3" result="embGlow"/>
-    <feMerge><feMergeNode in="embGlow"/><feMergeNode in="emb"/><feMergeNode in="char"/><feMergeNode in="paper"/><feMergeNode in="scorchIn"/></feMerge>
-  </filter>
-</svg>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header class="topbar" aria-hidden="true"><b>NewDay USA</b><span id="label">Introduction</span></header>
 <nav class="dots" id="dots" aria-label="Slides"></nav>
@@ -116,7 +105,7 @@ q{quotes:"\201C" "\201D"}
 /* hero */
 .hero{text-align:center}.hero .inner{align-items:center}
 .hero .eyebrow{color:var(--gold)}.hero .eyebrow::after{content:"";width:28px;height:1px;background:currentColor}
-.hero h1{font-size:clamp(38px,min(11vw,16vh),170px);margin-top:clamp(14px,3vh,26px);text-shadow:0 4px 40px rgba(0,0,0,.45)}
+.hero h1{font-size:clamp(38px,min(11vw,16vh),170px);margin-top:clamp(14px,3vh,26px);filter:drop-shadow(0 4px 24px rgba(0,0,0,.5))}
 .hero h1 .ln{display:block}.hero .accent{color:var(--gold)}
 .hero p{margin-top:clamp(14px,3.5vh,28px);max-width:580px;color:#ece8df;font-size:clamp(15px,min(1.6vw,2.6vh),20px);text-shadow:0 2px 16px rgba(0,0,0,.6)}
 .begin{margin-top:clamp(22px,6vh,52px);display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#ece8df}
@@ -126,7 +115,7 @@ q{quotes:"\201C" "\201D"}
 
 /* openers */
 .opener{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:start}
-.opener>div:last-child{padding-top:clamp(4px,1.2vh,14px)}
+.opener>div:nth-child(2){padding-top:clamp(4px,1.2vh,14px)}
 .num{font-family:var(--display);font-weight:900;font-size:clamp(64px,min(21vw,30vh),300px);line-height:.78;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--brass) 65%,transparent)}
 .opener h2,.solo h2{font-size:clamp(24px,min(5.4vw,8.6vh),82px);max-width:14ch;margin-top:14px}
 .lead{margin-top:clamp(14px,3.4vh,32px);max-width:640px;font-size:clamp(15px,min(2vw,3.2vh),25px);line-height:1.45;color:var(--soft)}
@@ -156,10 +145,74 @@ q{quotes:"\201C" "\201D"}
 .deck-nav button:disabled{opacity:.3;cursor:default}
 </style>
 
+<canvas id="world" aria-hidden="true"></canvas>
+<style>
+/* the three.js world sits behind every slide; each slide's object renders inside that slide's own .slot */
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+.has3d #world{opacity:1}
+.has3d .slide{background:transparent}
+.slide>.inner{position:relative;z-index:1}
+/* the ground colour lives on the body (eased per slide by the world) with a soft studio light across it */
+body{transition:background-color .9s ease}
+.has3d body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(110% 80% at 18% 0%,rgba(255,255,255,.09),transparent 60%),radial-gradient(90% 70% at 82% 60%,rgba(255,255,255,.05),transparent 70%),linear-gradient(180deg,transparent 50%,rgba(0,0,0,.28))}
+/* slots: real places in each slide's layout where its object sits */
+.slot{position:relative;aspect-ratio:1/1;flex:none}
+.no3d .slot{display:none!important}
+.opener{grid-template-columns:auto minmax(0,1fr) clamp(180px,min(24vw,46vh),380px)}
+.opener>.slot{align-self:center}
+/* with an object beside it, the opener heading sizes to its own column */
+.opener h2{font-size:clamp(24px,min(4.3vw,7.8vh),72px);max-width:none}
+.split{display:grid;grid-template-columns:minmax(0,1fr) clamp(180px,min(26vw,48vh),400px);gap:clamp(20px,4vw,64px);align-items:center}
+.split>.slot{justify-self:center;width:100%}
+.connect .split,.phr .split{align-items:center}
+.split.wide-only{grid-template-columns:minmax(0,1fr) clamp(160px,min(22vw,44vh),340px)}
+.kicker{align-items:center}
+.kicker .slot{width:clamp(60px,min(12vh,9vw),124px);margin:-22px 0 -22px auto}
+.memorial{width:clamp(120px,min(26vh,22vw),260px);margin-top:clamp(12px,3vh,28px)}
+/* where a big slot shows, the kicker emblem would repeat it */
+@media (min-width:900px){[data-anim="ladder"] .kicker .slot{display:none}}
+@media (max-width:899px){.split.wide-only{grid-template-columns:minmax(0,1fr)}.split.wide-only>.slot{display:none}}
+@media (max-width:1100px) and (min-width:641px){.opener{grid-template-columns:auto minmax(0,1fr) clamp(150px,22vw,240px)}}
+/* phones: the object takes a small place beside the chapter number or above the heading */
+@media (max-width:640px){
+  .opener{grid-template-columns:minmax(0,1fr) auto}
+  .opener>.num{grid-column:1;grid-row:1;align-self:end}
+  .opener>.slot{grid-column:2;grid-row:1;width:clamp(84px,min(26vw,15vh),130px)}
+  .opener>div:nth-child(2){grid-column:1/-1;grid-row:2}
+  .opener h2{font-size:clamp(22px,min(8.4vw,7vh),48px)}
+  .split{grid-template-columns:minmax(0,1fr);gap:0}
+  .split>.slot{order:-1;justify-self:start;width:clamp(70px,min(22vw,12vh),110px);margin-bottom:6px}
+  .principle .split>.slot,.connect .split>.slot,.phr .split>.slot{position:absolute;right:0;top:-8px;width:clamp(64px,min(20vw,11vh),96px);margin:0}
+  .principle .split,.connect .split,.phr .split{position:relative}
+  .principle .eyebrow,.connect .eyebrow{max-width:calc(100% - 100px)}.phr h2{padding-right:clamp(70px,22vw,100px)}
+}
+@media (max-height:520px){.split>.slot:not(.big),.opener>.slot{width:clamp(70px,22vh,130px)}.kicker .slot{width:44px}.memorial{width:90px}}
+@media (max-height:700px) and (max-width:640px){.kicker .slot{width:46px;margin:-12px 0 -12px auto}}
+@media (max-height:480px) and (min-width:641px){.split:not(.wide-only){grid-template-columns:minmax(0,1fr) 96px;gap:20px}}
+/* small and landscape phones: the comparison and the trust ladder tighten so they fit the screen */
+@media (max-height:700px) and (max-width:640px),(max-height:480px){
+  .inner{padding:52px 0 40px}
+  .kicker{margin-bottom:10px}
+  .compare .card{padding:12px 14px}.compare h3{margin-bottom:8px}.compare ul{gap:4px}.compare li{font-size:13px;line-height:1.4;padding-left:22px}
+  .note{margin-top:10px;padding:10px 14px;font-size:13px;line-height:1.4}
+  .ladder{gap:4px}.rung{grid-template-columns:32px minmax(0,1fr);gap:12px}
+  .dot{width:32px;height:32px;font-size:12px}.ladder::before,.ladder .fill{left:15px;top:16px;bottom:16px}
+  .rung h3{font-size:15px;margin-top:4px}.rung p{font-size:12px;line-height:1.35}
+}
+/* very short screens: the ladder shows the current step's description; the comparison tightens a little more */
+@media (max-height:600px),(max-height:420px) and (orientation:landscape){
+  .rung:not(.cur) p{display:none}
+  .deck-nav{margin-top:6px}.deck-nav button{width:34px;height:34px;font-size:15px}.kicker span{font-size:15px}
+  .compare li{font-size:12.5px;line-height:1.3}.compare h3{font-size:16px;margin-bottom:6px}.compare .card{padding:10px 12px}.compare ul{gap:3px}.note{margin-top:8px;padding:8px 12px}
+}
+/* without WebGL the module never starts: slides keep their own colour grounds and the opener a flag-toned ground */
+html:not(.has3d) .hero{background:linear-gradient(160deg,#3c3b6e,#b22234 60%,#0a1429)}
+</style>
 <main class="stage" id="stage">
 
 <section class="slide hero" data-bg="flag" data-label="Introduction">
-  <canvas id="gl" aria-hidden="true"></canvas><div class="shade"></div>
+  <div class="shade"></div>
   <div class="inner">
     <span class="eyebrow" data-in>NewDay USA &middot; Employee learning module</span>
     <h1 class="display" data-k><span class="ln">Behind</span><span class="ln">every loan</span><span class="ln accent">is a life.</span></h1>
@@ -169,17 +222,17 @@ q{quotes:"\201C" "\201D"}
 </section>
 
 <section class="slide t-copper" data-bg="#4a2a1c" data-label="Family life">
-  <div class="inner"><div class="solo">
+  <div class="inner"><div class="split"><div class="solo">
     <span class="eyebrow" data-in>Family life</span>
     <h2 class="display" data-k>How can military service affect family life?</h2>
     <p class="lead" data-w>Service doesn't only shape the person who serves. Spouses, children and parents share the moves, the absences and the sacrifices, and those experiences often shape a family's finances and decisions long after service ends.</p>
     <p class="why" data-in><b>Why it matters to us:</b> for a family that has moved again and again, a home can mean roots, stability and a fresh start.</p>
-  </div></div>
+  </div><div class="slot" data-obj="house" aria-hidden="true"></div></div></div>
 </section>
 
 <section class="slide t-copper" data-bg="#4a2a1c" data-label="Family life">
   <div class="inner">
-    <div class="kicker" data-in><b>&#9733;</b><span>How service shapes family life</span></div>
+    <div class="kicker" data-in><b>&#9733;</b><span>How service shapes family life</span><div class="slot mini" data-obj="house" aria-hidden="true"></div></div>
     <ul class="points" data-deck data-cards>
       <li class="card"><h3><small>A</small>Frequent moves</h3><p>Relocating every few years means new homes, new schools and new communities, and starting over each time.</p></li>
       <li class="card"><h3><small>B</small>Deployments and absences</h3><p>Months apart leave one parent running the household alone, and birthdays and milestones are often missed.</p></li>
@@ -205,9 +258,11 @@ q{quotes:"\201C" "\201D"}
 </style>
 <section class="slide light principle" data-bg="#f3f0e9" data-label="The principle" data-anim="principle">
   <div class="inner">
+    <div class="split"><div>
     <span class="eyebrow" data-in>The principle</span>
     <h2 class="display">A veteran is not just <span class="strike">a customer with a loan requirement.</span></h2>
     <div class="is-list"><span class="it">A veteran is an individual with</span><span class="tag it">a history</span><span class="tag it">a family</span><span class="tag it">experiences</span><span class="tag it">responsibilities</span><span class="tag fill it">personal circumstances.</span></div>
+    </div><div class="slot" data-obj="tags" aria-hidden="true"></div></div>
   </div>
 </section>
 
@@ -217,6 +272,7 @@ q{quotes:"\201C" "\201D"}
     <div><span class="eyebrow" data-in>Transition</span>
       <h2 class="display" data-k>Why civilian life can be hard to adjust to</h2>
       <p class="lead" data-w>Military service gives people a mission, a structure and a team. Leaving it can mean losing all three at once, often while also starting a new job, moving home and supporting a family.</p></div>
+    <div class="slot" data-obj="compass" aria-hidden="true"></div>
   </div></div>
 </section>
 
@@ -236,7 +292,7 @@ q{quotes:"\201C" "\201D"}
 </style>
 <section class="slide t-teal" data-bg="#12363f" data-label="01 Transition" data-anim="stack">
   <div class="inner">
-    <div class="kicker" data-in><b>01</b><span>What makes the transition hard</span></div>
+    <div class="kicker" data-in><b>01</b><span>What makes the transition hard</span><div class="slot mini" data-obj="compass" aria-hidden="true"></div></div>
     <ul class="stackbox">
       <li class="card"><span class="big">A</span><h3>Loss of structure</h3><p>Service life runs on clear routines, chains of command and defined expectations. Civilian life is often vaguer and slower, which can feel disorienting.</p></li>
       <li class="card"><span class="big">B</span><h3>A shift in identity</h3><p>Rank, role and purpose were visible every day. Becoming "just a civilian" can raise real questions about where you fit.</p></li>
@@ -255,12 +311,13 @@ q{quotes:"\201C" "\201D"}
     <div><span class="eyebrow" data-in>Stability</span>
       <h2 class="display" data-k>Why financial stability matters so much</h2>
       <p class="lead" data-w>Financial stability is about more than money. For many veterans, it is the foundation that makes every other part of the transition possible.</p></div>
+    <div class="slot" data-obj="coins" aria-hidden="true"></div>
   </div></div>
 </section>
 
 <section class="slide t-royal" data-bg="#12306b" data-label="02 Stability">
   <div class="inner">
-    <div class="kicker" data-in><b>02</b><span>Why stability matters</span></div>
+    <div class="kicker" data-in><b>02</b><span>Why stability matters</span><div class="slot mini" data-obj="coins" aria-hidden="true"></div></div>
     <ul class="points" data-deck data-cards>
       <li class="card"><h3><small>A</small>Bridging the gap</h3><p>There can be time between leaving service and starting a new career. A stable footing carries a household through it.</p></li>
       <li class="card"><h3><small>B</small>Providing for family</h3><p>Many veterans are the main provider for spouses, children or parents. Their decisions affect everyone at home.</p></li>
@@ -287,12 +344,13 @@ q{quotes:"\201C" "\201D"}
     <div><span class="eyebrow" data-in>Communication</span>
       <h2 class="display" data-k>Communicating with sensitivity</h2>
       <p class="lead" data-w>Sensitive communication is clear, calm and respectful. It focuses on what the person needs, gives them space to explain, and never makes them feel rushed, judged or talked down to.</p></div>
+    <div class="slot" data-obj="speech" aria-hidden="true"></div>
   </div></div>
 </section>
 
 <section class="slide t-steel" data-bg="#1b2833" data-label="03 Communication">
   <div class="inner">
-    <div class="kicker" data-in><b>03</b><span>How to communicate with care</span></div>
+    <div class="kicker" data-in><b>03</b><span>How to communicate with care</span><div class="slot mini" data-obj="speech" aria-hidden="true"></div></div>
     <ul class="points" data-deck data-cards>
       <li class="card"><h3><small>A</small>Listen fully</h3><p>Let them finish. Reflect back what you heard before you respond or offer a solution.</p></li>
       <li class="card"><h3><small>B</small>Use plain language</h3><p>Skip jargon and acronyms. Explain terms, timelines and costs so nothing comes as a surprise.</p></li>
@@ -319,6 +377,7 @@ q{quotes:"\201C" "\201D"}
 </style>
 <section class="slide t-plum phr" data-bg="#2a1d3d" data-label="03 Words that matter" data-anim="phrases">
   <div class="inner">
+    <div class="split"><div>
     <h2 class="display" data-k>Words that build, words that break</h2>
     <div class="ph-stage">
       <div class="ph"><div><span class="lab no">Avoid</span><q class="avoid">I can't imagine what you've been through.</q></div><div class="try"><span class="lab yes">Try</span><q>What can I help you with today?</q></div></div>
@@ -329,6 +388,7 @@ q{quotes:"\201C" "\201D"}
       <div class="ph"><div><span class="lab no">Avoid</span><q class="avoid">You poor thing, that must have been awful.</q></div><div class="try"><span class="lab yes">Try</span><q>Thank you for sharing that. Here's how we can move forward.</q></div></div>
     </div>
     <div class="stepn" data-stepn>1 / 6</div>
+    </div><div class="slot" data-obj="speech" aria-hidden="true"></div></div>
   </div>
 </section>
 
@@ -338,12 +398,13 @@ q{quotes:"\201C" "\201D"}
     <div><span class="eyebrow" data-in>Perspective</span>
       <h2 class="display" data-k>Why we never assume</h2>
       <p class="lead" data-w>There is no single "veteran experience." Assumptions, even well-meant ones, reduce a person to a stereotype and quietly erode the trust we are trying to build.</p></div>
+    <div class="slot" data-obj="magnifier" aria-hidden="true"></div>
   </div></div>
 </section>
 
 <section class="slide t-wine" data-bg="#3a1222" data-label="04 Perspective">
   <div class="inner">
-    <div class="kicker" data-in><b>04</b><span>Why assumptions get in the way</span></div>
+    <div class="kicker" data-in><b>04</b><span>Why assumptions get in the way</span><div class="slot mini" data-obj="magnifier" aria-hidden="true"></div></div>
     <ul class="points" data-deck data-cards>
       <li class="card"><h3><small>A</small>Every service is different</h3><p>Branch, era, role, rank, location and length of service all vary. Two veterans may have almost nothing in common.</p></li>
       <li class="card"><h3><small>B</small>Not every story is trauma</h3><p>Assuming PTSD, injury or hardship is inaccurate for many and can feel labeling or insulting.</p></li>
@@ -361,6 +422,7 @@ q{quotes:"\201C" "\201D"}
     <div><span class="eyebrow" data-in>Respect</span>
       <h2 class="display" data-k>Respect, not pity</h2>
       <p class="lead" data-w>Veterans want to be treated as capable adults making important decisions. Too much sympathy can feel patronizing. Respect shows up as competence, honesty and professionalism.</p></div>
+    <div class="slot" data-obj="medal" aria-hidden="true"></div>
   </div></div>
 </section>
 
@@ -379,7 +441,7 @@ q{quotes:"\201C" "\201D"}
 </style>
 <section class="slide t-indigo" data-bg="#24275a" data-label="05 Respect" data-anim="compare">
   <div class="inner">
-    <div class="kicker" data-in><b>05</b><span>Showing respect without overdoing sympathy</span></div>
+    <div class="kicker" data-in><b>05</b><span>Showing respect without overdoing sympathy</span><div class="slot mini" data-obj="scale" aria-hidden="true"></div></div>
     <div class="compare" data-deck>
       <div class="card bad"><h3>Overly sympathetic</h3><ul><li>Dwelling on their service or hardship</li><li>Speaking slowly or simplifying everything</li><li>Asking emotional or personal questions</li><li>Over-thanking until it feels scripted</li><li>Treating them as fragile</li></ul></div>
       <div class="card good"><h3>Respectful</h3><ul><li>Acknowledging service once, sincerely, then focusing on their goal</li><li>Speaking as you would to any valued professional</li><li>Being competent, prepared and accurate</li><li>Giving options and respecting their choice</li><li>Treating them as the decision-maker</li></ul></div>
@@ -394,6 +456,7 @@ q{quotes:"\201C" "\201D"}
     <div><span class="eyebrow" data-in>Trust</span>
       <h2 class="display" data-k>How trust is built, step by step</h2>
       <p class="lead" data-w>Trust isn't won in a single conversation. It is earned through small, consistent actions, each of which shows the veteran they can rely on us.</p></div>
+    <div class="slot" data-obj="shield" aria-hidden="true"></div>
   </div></div>
 </section>
 
@@ -412,7 +475,8 @@ q{quotes:"\201C" "\201D"}
 </style>
 <section class="slide t-navy" data-bg="#0d1a33" data-label="06 Trust" data-anim="ladder">
   <div class="inner">
-    <div class="kicker" data-in><b>06</b><span>Six steps to earning trust</span></div>
+    <div class="kicker" data-in><b>06</b><span>Six steps to earning trust</span><div class="slot mini" data-obj="stairs" aria-hidden="true"></div></div>
+    <div class="split wide-only">
     <div class="ladder"><div class="fill"></div>
       <div class="rung"><div class="dot">1</div><div><h3>Be honest and transparent</h3><p>Explain rates, fees, terms and timelines clearly. Never oversell or hide the details.</p></div></div>
       <div class="rung"><div class="dot">2</div><div><h3>Do what you say</h3><p>If you promise a callback, make it. Follow-through is the clearest proof of respect.</p></div></div>
@@ -420,6 +484,8 @@ q{quotes:"\201C" "\201D"}
       <div class="rung"><div class="dot">4</div><div><h3>Remember the details</h3><p>Recall names, goals and earlier conversations so no one has to repeat their story.</p></div></div>
       <div class="rung"><div class="dot">5</div><div><h3>Protect their information</h3><p>Handle personal and financial details with care. Privacy is part of the service.</p></div></div>
       <div class="rung"><div class="dot">6</div><div><h3>Be consistent</h3><p>The same respect and quality on every call, from every team member, every time.</p></div></div>
+    </div>
+    <div class="slot big" data-obj="stairs" aria-hidden="true"></div>
     </div>
   </div>
 </section>
@@ -439,9 +505,11 @@ q{quotes:"\201C" "\201D"}
 </style>
 <section class="slide light connect" data-bg="#e9dfc6" data-label="Workplace connection">
   <div class="inner">
+    <div class="split"><div>
     <span class="eyebrow" data-in>Workplace connection</span>
     <h2 class="display" data-k>The people behind the service</h2>
     <p class="sub" data-w>Every application, call and closing at NewDay USA represents a veteran or military family taking a step toward stability. Our work asks us to bring four things to every interaction.</p>
+    </div><div class="slot" data-obj="columns" aria-hidden="true"></div></div>
     <div class="values" data-deck data-cards>
       <div class="value"><b>01</b><h3>Empathy</h3><p>Seek to understand the person's situation and what this decision means to them.</p></div>
       <div class="value"><b>02</b><h3>Patience</h3><p>Give people the time and clear explanations they need to feel confident.</p></div>
@@ -479,6 +547,7 @@ q{quotes:"\201C" "\201D"}
   <div class="inner">
     <h2 class="display"><span class="ln">Service earned.</span><span class="ln">Respect returned.</span></h2>
     <p data-w>A veteran is not just a customer with a loan requirement. A veteran is an individual with a history, family, experiences, responsibilities and personal circumstances.</p>
+    <div class="slot memorial" data-obj="flagcase" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -508,106 +577,7 @@ const slides = $$(".slide"), N = slides.length, pad = (n) => String(n).padStart(
 slides.forEach((s) => { if (s.dataset.bg !== "flag") s.style.setProperty("--bg", s.dataset.bg); });
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
-/* ===================== WebGL background: shader flag + liquid wipes ===================== */
 gsap.config({ nullTargetWarn: false });   /* entrance timelines ask for parts some slides do not have */
-/* ===================== hero: WebGL shader flag (cloth wave + pointer ripple) ===================== */
-const FLAG = (() => {
-  const cv = $("#gl"), gl = cv.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
-  if (!gl) { cv.style.background = "linear-gradient(160deg,#3c3b6e,#b22234 60%,#0a1429)"; return null; }
-  const vs = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
-  const fs = `precision mediump float;varying vec2 v;uniform sampler2D tex;uniform float t,aspect,mpow;uniform vec2 mouse;
-  void main(){
-    vec2 c=v-.5; float fa=1.9; vec2 q;
-    if(aspect>fa){c.y*=fa/aspect;q=c+.5;}else{c.x*=aspect/fa;q=c+.5;if(aspect<1.)q.x=c.x+.5*aspect/fa+.03;}
-    q.y=1.-q.y;
-    float reach=.25+.75*q.x,ph=q.x*9.4-t*1.9;
-    vec2 d=v-mouse;d.x*=aspect;float r=length(d);
-    float off=sin(ph)*.028*reach+sin(q.x*17.-t*2.7+q.y*3.)*.006+sin(r*46.-t*7.)*exp(-r*7.)*.012*mpow;
-    vec2 uv=q+vec2(0.,off);
-    /* 4-tap supersample with a quarter-pixel spread keeps stripe and star edges smooth while the cloth moves */
-    vec2 px=vec2(.25/(1900.*.5),.25/(1000.*.5));
-    vec3 col=(texture2D(tex,uv+vec2(px.x,px.y)).rgb+texture2D(tex,uv+vec2(-px.x,px.y)).rgb+texture2D(tex,uv+vec2(px.x,-px.y)).rgb+texture2D(tex,uv-px).rgb)*.25;
-    float sh=cos(ph)*reach;col*=1.+sh*.14;col+=max(sh,0.)*.05;
-    gl_FragColor=vec4(col,1.);
-  }`;
-  const mk = (ty, src) => { const x = gl.createShader(ty); gl.shaderSource(x, src); gl.compileShader(x); return x; };
-  const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-  gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-  /* power-of-two texture so it can carry mipmaps; the flag is drawn at 1900x1000 and stretched to fill it */
-  const fc = document.createElement("canvas"); fc.width = 2048; fc.height = 1024; const f = fc.getContext("2d"), sh = 1000 / 13;
-  f.scale(2048 / 1900, 1024 / 1000);
-  for (let i = 0; i < 13; i++) { f.fillStyle = i % 2 ? "#fff" : "#b22234"; f.fillRect(0, i * sh, 1900, sh + 1); }
-  f.fillStyle = "#3c3b6e"; f.fillRect(0, 0, 760, sh * 7); f.fillStyle = "#fff";
-  for (let r = 0; r < 9; r++) { const n = r % 2 ? 5 : 6; for (let c = 0; c < n; c++) { const x = 760 * ((c * 2 + (r % 2 ? 2 : 1)) / 12), y = sh * 7 * ((r + 1) / 10); f.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 9.6 : 24; f.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } f.fill(); } }
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fc);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
-  const U = {}; ["t", "aspect", "mpow", "mouse"].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
-  const S = { mx: .5, my: .5, tx: .5, ty: .5, mpow: 0 };
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(U.aspect, innerWidth / innerHeight); };
-  size(); addEventListener("resize", size);
-  addEventListener("pointermove", (e) => { S.tx = e.clientX / innerWidth; S.ty = 1 - e.clientY / innerHeight; S.mpow = 1; });
-  const hero = cv.closest(".slide"), t0 = performance.now();
-  const loop = (now) => {
-    if (hero.classList.contains("on")) {
-      S.mx += (S.tx - S.mx) * .08; S.my += (S.ty - S.my) * .08; S.mpow *= .985;
-      gl.uniform1f(U.t, reduce ? 3 : (now - t0) / 1000); gl.uniform2f(U.mouse, S.mx, S.my); gl.uniform1f(U.mpow, S.mpow);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-  return S;
-})();
-
-/* ===================== paper burn: an SVG filter eats the slide from a burn map =====================
-   The map is a greyscale image (distance from a random ignition point + paper-fibre noise).
-   One number, I, slides a threshold across it: paper → scorch → char edge → ember line → gone. */
-const BURN = (() => {
-  const fKeep = $("#fKeep"), fChar = $("#fChar"), fEmb = $("#fEmb"), fIn = $("#fIn"), img = $("#burnMap");
-  const st = { I: 2 };
-  const apply = () => {
-    fKeep.setAttribute("intercept", st.I); fChar.setAttribute("intercept", st.I + 1.6);
-    fEmb.setAttribute("intercept", st.I + 2.6); fIn.setAttribute("intercept", st.I - 7);
-  };
-  // value noise for the fibres
-  const P = new Uint8Array(512); { const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
-  const fade = (t) => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
-  const vn = (x, y) => { const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, fx = fade(x - Math.floor(x)), fy = fade(y - Math.floor(y));
-    const a = P[P[X] + Y], b = P[P[X + 1] + Y], c = P[P[X] + Y + 1], d = P[P[X + 1] + Y + 1];
-    return lerp(lerp(a, b, fx), lerp(c, d, fx), fy) / 255; };
-  function newMap(pt) {
-    const w = Math.max(240, Math.round(innerWidth / 2)), h = Math.max(240, Math.round(innerHeight / 2));
-    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), im = x.createImageData(w, h);
-    // ignition: where the cursor, click or finger is; with no pointer (keyboard), a random edge, like a match held to the sheet
-    let ox, oy;
-    if (pt) { ox = pt.x / innerWidth * w; oy = pt.y / innerHeight * h; }
-    else { const side = Math.random(); ox = side < .5 ? Math.random() * w : (side < .75 ? -w * .05 : w * 1.05); oy = side < .5 ? (Math.random() < .5 ? -h * .05 : h * 1.05) : Math.random() * h; }
-    const maxd = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([a, b]) => Math.hypot(a - ox, b - oy)));
-    const s1 = 9 / w, ofs = Math.random() * 100;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const n = vn(i * s1 + ofs, j * s1) * .5 + vn(i * s1 * 2.3 + ofs, j * s1 * 2.3) * .3 + vn(i * s1 * 6 + ofs, j * s1 * 6) * .2;
-      const dn = Math.hypot(i - ox, j - oy) / maxd, v = Math.min(1, Math.max(0, dn * .72 + (n - .5) * .34 * Math.min(1, dn * 5) + .02));   /* clean small hole at the spark, ragged edge as it spreads */
-      const k = (j * w + i) * 4, g = Math.round(v * 255); im.data[k] = g; im.data[k + 1] = g; im.data[k + 2] = g; im.data[k + 3] = 255;
-    }
-    x.putImageData(im, 0, 0);
-    img.setAttribute("href", c.toDataURL()); img.setAttribute("width", innerWidth); img.setAttribute("height", innerHeight);
-  }
-  return {
-    newMap,
-    /* away: burn the sheet off. back: run it backwards so the sheet re-forms from the embers */
-    run(el, away, dur, cb) {
-      el.style.filter = "url(#burn)";
-      gsap.fromTo(st, { I: away ? 2 : -64 }, { I: away ? -64 : 2, duration: dur, ease: away ? "power1.in" : "power2.out", onUpdate: apply,
-        onComplete: () => { el.style.filter = ""; cb && cb(); } });
-    },
-  };
-})();
 
 /* ===================== kinetic type: split headings and paragraphs ===================== */
 function split(el, mode) {
@@ -703,7 +673,7 @@ $$('[data-anim="ladder"]').forEach((s) => {
   const rungs = $$(".rung", s), fill = $(".fill", s);
   const show = (k, anim) => {
     gsap.to(fill, { scaleY: rungs.length > 1 ? k / (rungs.length - 1) : 1, duration: anim ? .8 : 0, ease: "power2.inOut" });
-    rungs.forEach((r, j) => r.classList.toggle("on", j <= k));
+    rungs.forEach((r, j) => { r.classList.toggle("on", j <= k); r.classList.toggle("cur", j === k); });
     if (anim) gsap.fromTo(rungs[k], { x: -16 }, { x: 0, duration: .6, ease: "expo.out" });
   };
   machines.set(s, { n: rungs.length, show });
@@ -716,13 +686,18 @@ $("#total").textContent = pad(N);
 dotsNav.innerHTML = slides.map((s, i) => `<button type="button" data-i="${i}" data-name="${s.dataset.label}" aria-label="Go to slide ${i + 1}: ${s.dataset.label}"></button>`).join("");
 const dots = [...dotsNav.children];
 dotsNav.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+/* the beads nearest the pointer swell toward the viewer, like a dock */
+dotsNav.addEventListener("pointermove", (e) => dots.forEach((d) => { const r = d.getBoundingClientRect(), k = Math.max(0, 1 - Math.abs(e.clientY - (r.top + r.height / 2)) / 58); d.style.setProperty("--m", (k * k * (3 - 2 * k)).toFixed(3)); }));
+dotsNav.addEventListener("pointerleave", () => dots.forEach((d) => d.style.setProperty("--m", 0)));
 
 const nSteps = (s) => { const m = machines.get(s); if (m) return m.n; const d = decks.get(s); return d && d.on ? d.items.length : 1; };
 function setStep(s, k, anim) {
+  if (window.WORLD) WORLD.step(slides.indexOf(s), k);
   const m = machines.get(s); if (m) return m.show(k, anim);
   const d = decks.get(s); if (d && d.on) { d.k = k; d.place(anim); }
 }
 function render() {
+  window.__slide = index;
   count.textContent = pad(index + 1); label.textContent = slides[index].dataset.label;
   dots.forEach((d, i) => d.setAttribute("aria-current", i === index));
   gsap.to(prog, { scaleX: index / (N - 1), duration: .9, ease: "expo.out" });
@@ -760,26 +735,25 @@ function enterTl(s, dir) {
 function go(i, dir = i > index ? 1 : -1) {
   if (busy || i === index || i < 0 || i >= N) return;
   busy = true;
-  const out = slides[index], inn = slides[i];
+  const out = slides[index], inn = slides[i], fwd = dir > 0, FLY = 1.6;
   index = i; render();
   stopAuto();
-  const done = () => { out.classList.remove("on"); out.style.zIndex = ""; inn.style.zIndex = ""; busy = false; updateStepNav(); };
-  inn.classList.add("on");
-  if (reduce) { enterTl(inn, 1).progress(1); step = dir > 0 ? 0 : nSteps(inn) - 1; setStep(inn, step, false); return done(); }
-  BURN.newMap(ignite.on ? ignite : null);
-  if (dir > 0) {
-    /* forward: the next slide waits underneath while this one burns away */
-    inn.style.zIndex = 1; out.style.zIndex = 2;
-    step = 0; setStep(inn, 0, false);
-    gsap.delayedCall(.35, () => { enterTl(inn, 1); if (machines.has(inn)) { setStep(inn, 0, true); startAuto(inn); } });
-    BURN.run(out, true, 1.5, done);
-  } else {
-    /* back: the previous slide re-forms out of the embers, already finished */
-    inn.style.zIndex = 2; out.style.zIndex = 1;
-    enterTl(inn, -1).progress(1);
-    step = nSteps(inn) - 1; setStep(inn, step, false);
-    BURN.run(inn, false, 1.5, done);
-  }
+  if (window.WORLD) WORLD.fly(i, dir, FLY);          /* the camera flies to the next station */
+  gsap.killTweensOf([out, inn]);
+  inn.classList.add("on"); inn.style.zIndex = 2; out.style.zIndex = 1;
+  /* the slide you leave rushes past (forward) or falls away (back) as the camera moves */
+  gsap.to(out, { opacity: 0, scale: fwd ? 1.14 : 0.88, filter: "blur(10px)", duration: 0.65, ease: "power2.in" });
+  if (fwd) { step = 0; setStep(inn, 0, false); }
+  else { enterTl(inn, -1).progress(1); step = nSteps(inn) - 1; setStep(inn, step, false); }
+  gsap.fromTo(inn, { opacity: 0, scale: fwd ? 0.88 : 1.14, filter: "blur(10px)" }, {
+    opacity: 1, scale: 1, filter: "blur(0px)", duration: 1, ease: "expo.out", delay: FLY * 0.46,
+    onStart: () => { if (fwd) { enterTl(inn, 1); if (machines.has(inn)) { setStep(inn, 0, true); startAuto(inn); } } },
+    onComplete: () => {
+      out.classList.remove("on");
+      gsap.set([out, inn], { clearProps: "opacity,scale,filter,transform,zIndex" });
+      busy = false; updateStepNav();
+    },
+  });
 }
 function sub(dir) {
   const s = slides[index], n = nSteps(s), k = step + dir;
@@ -826,6 +800,14 @@ addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") aim(e.cl
 addEventListener("pointerdown", (e) => aim(e.clientX, e.clientY), { passive: true });
 document.documentElement.addEventListener("mouseleave", () => (ignite.on = false));
 
+/* the slide content leans slightly toward the pointer, in step with the 3D camera */
+const stageEl = $("#stage");
+addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  stageEl.style.setProperty("--ly", `${((e.clientX / innerWidth - 0.5) * 3).toFixed(2)}deg`);
+  stageEl.style.setProperty("--lx", `${(-(e.clientY / innerHeight - 0.5) * 2).toFixed(2)}deg`);
+}, { passive: true });
+
 /* input: wheel (one gesture, one step), swipe, keys */
 let lastWheel = 0, lastAbs = 0;
 addEventListener("wheel", (e) => {
@@ -850,13 +832,741 @@ addEventListener("keydown", (e) => {
   else if (e.key === "End") { e.preventDefault(); go(N - 1); }
 });
 $("#restart").addEventListener("click", () => go(0));
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { fitDecks(); setStep(slides[index], Math.min(step, nSteps(slides[index]) - 1), false); }, 150); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { fitDecks(); setStep(slides[index], Math.min(step, nSteps(slides[index]) - 1), false); if (window.WORLD) WORLD.relayout(); }, 150); });
 
 /* start */
 fitDecks();
 slides[0].classList.add("on"); render();
 const intro = enterTl(slides[0], 1);
 if (reduce) intro.progress(1);
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+if (!document.documentElement.classList.contains("no3d")) main();   /* no WebGL: the slides run on their own */
+function main() {
+
+/* ============================================================
+   THE 3D WORLD
+   Each slide is a station along a curving path; changing slide flies the
+   camera to the next station. Every object sits in a slot in the slide's
+   own layout and shows what that slide is about.
+   ============================================================ */
+const canvas = document.getElementById("world");
+const slideEls = [...document.querySelectorAll(".slide")];
+const small = Math.min(innerWidth, innerHeight) < 700;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 2));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;      /* film-like response: real highlights and shadows */
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 500);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.03).texture;
+scene.fog = new THREE.FogExp2("#0a1429", 0.012);
+
+/* studio light rig that travels with the camera */
+const hemi = new THREE.HemisphereLight(0xf2f5ff, 0x2a2118, 0.35);
+const key = new THREE.DirectionalLight(0xfff0d8, 2.6);
+key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+key.shadow.camera.near = 1; key.shadow.camera.far = 40; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
+const fill = new THREE.DirectionalLight(0xbfd3ff, 0.7);
+const rim = new THREE.DirectionalLight(0xffffff, 1.4);
+scene.add(hemi, key, key.target, fill, fill.target, rim, rim.target);
+
+/* ============================================================
+   PROCEDURAL TEXTURES (drawn once on canvases)
+   ============================================================ */
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+function tex(w, h, draw, { srgb = true, rep = [1, 1] } = {}) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = ANISO;
+  return t;
+}
+const speckle = (x, w, h, n, a, light) => { for (let i = 0; i < n; i++) { const g = light ? 255 : 0; x.fillStyle = `rgba(${g},${g},${g},${rnd() * a})`; x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); } };
+
+/* brushed metal: fine directional streaks (roughness + bump) */
+const BRUSHED = tex(512, 512, (x, w, h) => {
+  x.fillStyle = "#8a8a8a"; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6000; i++) { const g = (90 + rnd() * 110) | 0; x.fillStyle = `rgba(${g},${g},${g},${0.2 + rnd() * 0.4})`; x.fillRect(rnd() * w - 60, rnd() * h, 40 + rnd() * 320, 0.5 + rnd() * 1.1); }
+}, { srgb: false, rep: [2, 2] });
+/* micro-scratches for polished metal */
+const SCRATCH = tex(512, 512, (x, w, h) => {
+  x.fillStyle = "#606060"; x.fillRect(0, 0, w, h);
+  x.lineWidth = 0.6; for (let i = 0; i < 260; i++) { x.strokeStyle = `rgba(200,200,200,${rnd() * 0.5})`; x.beginPath(); const a = rnd() * 6.3, l = 10 + rnd() * 70, px = rnd() * w, py = rnd() * h; x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+  speckle(x, w, h, 4000, 0.15, true);
+}, { srgb: false });
+
+/* brick wall: colour + bump */
+function brick(bump) {
+  return tex(1024, 1024, (x, w, h) => {
+    x.fillStyle = bump ? "#2a2a2a" : "#b9ad9c"; x.fillRect(0, 0, w, h);
+    const bh = 56, mort = 8, bw = 120;
+    for (let r = 0; r * (bh + mort) < h; r++) {
+      const y = r * (bh + mort) + mort / 2, off = r % 2 ? bw / 2 : 0;
+      for (let c = -1; c * (bw + mort) < w + bw; c++) {
+        const bx = c * (bw + mort) + off;
+        if (bump) { const g = (175 + rnd() * 50) | 0; x.fillStyle = `rgb(${g},${g},${g})`; }
+        else { const hue = 6 + rnd() * 12, sat = 42 + rnd() * 20, lit = 30 + rnd() * 14; x.fillStyle = `hsl(${hue},${sat}%,${lit}%)`; }
+        x.fillRect(bx, y, bw, bh);
+        for (let k = 0; k < 40; k++) { x.fillStyle = bump ? `rgba(0,0,0,${rnd() * 0.25})` : `rgba(${rnd() < 0.5 ? "0,0,0" : "255,220,200"},${rnd() * 0.12})`; x.fillRect(bx + rnd() * bw, y + rnd() * bh, 2 + rnd() * 5, 2 + rnd() * 4); }
+      }
+    }
+    speckle(x, w, h, 9000, bump ? 0.25 : 0.1, false);
+  }, { srgb: !bump });
+}
+const BRICK = brick(false), BRICK_B = brick(true);
+
+/* roof shingles */
+function shingles(bump) {
+  return tex(1024, 1024, (x, w, h) => {
+    x.fillStyle = bump ? "#111" : "#2a2422"; x.fillRect(0, 0, w, h);
+    const th = 64, tw = 96;
+    for (let r = 0; r * th < h + th; r++) {
+      const off = r % 2 ? tw / 2 : 0;
+      for (let c = -1; c * tw < w + tw; c++) {
+        const bx = c * tw + off + rnd() * 4, y = r * th;
+        const g = x.createLinearGradient(0, y, 0, y + th);
+        if (bump) { g.addColorStop(0, "#555"); g.addColorStop(1, "#e0e0e0"); }
+        else { const l = 18 + rnd() * 10; g.addColorStop(0, `hsl(10,22%,${l - 6}%)`); g.addColorStop(1, `hsl(8,26%,${l + 4}%)`); }
+        x.fillStyle = g; x.fillRect(bx + 2, y, tw - 4, th - 2);
+      }
+    }
+    speckle(x, w, h, 14000, bump ? 0.3 : 0.18, true);
+  }, { srgb: !bump, rep: [2, 2] });
+}
+const SHINGLE = shingles(false), SHINGLE_B = shingles(true);
+
+/* wood grain */
+function wood(bump, base = [94, 58, 32]) {
+  return tex(1024, 1024, (x, w, h) => {
+    x.fillStyle = bump ? "#808080" : `rgb(${base.join(",")})`; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) {
+      const x0 = rnd() * w, amp = 6 + rnd() * 26, f = 0.004 + rnd() * 0.01, dark = rnd() < 0.6;
+      x.strokeStyle = bump ? `rgba(${dark ? "0,0,0" : "255,255,255"},${0.08 + rnd() * 0.2})`
+        : `rgba(${dark ? "40,22,10" : "170,120,72"},${0.06 + rnd() * 0.18})`;
+      x.lineWidth = 0.6 + rnd() * 2.4; x.beginPath();
+      for (let y = 0; y <= h; y += 8) x.lineTo(x0 + Math.sin(y * f + i) * amp + Math.sin(y * f * 3.1) * amp * 0.2, y);
+      x.stroke();
+    }
+    speckle(x, w, h, 6000, 0.12, false);
+  }, { srgb: !bump });
+}
+const WOOD = wood(false), WOOD_B = wood(true), WOOD_DARK = wood(false, [58, 34, 20]);
+
+/* marble with soft veins */
+function marble(bump) {
+  return tex(1024, 1024, (x, w, h) => {
+    x.fillStyle = bump ? "#7f7f7f" : "#ece7dd"; x.fillRect(0, 0, w, h);
+    for (let v = 0; v < 26; v++) {
+      let px = rnd() * w, py = rnd() * h, a = rnd() * 6.3;
+      x.strokeStyle = bump ? `rgba(40,40,40,${0.15 + rnd() * 0.2})` : `rgba(${110 + rnd() * 40 | 0},${105 + rnd() * 30 | 0},${100 + rnd() * 30 | 0},${0.12 + rnd() * 0.35})`;
+      x.lineWidth = 0.5 + rnd() * 2.2; x.shadowColor = x.strokeStyle; x.shadowBlur = bump ? 0 : 4;
+      x.beginPath(); x.moveTo(px, py);
+      for (let s = 0; s < 120; s++) { a += (rnd() - 0.5) * 0.5; px += Math.cos(a) * 9; py += Math.sin(a) * 9; x.lineTo(px, py); }
+      x.stroke();
+    }
+    x.shadowBlur = 0; speckle(x, w, h, 5000, 0.08, false);
+  }, { srgb: !bump });
+}
+const MARBLE = marble(false), MARBLE_B = marble(true);
+
+/* woven fabric bump (flag, ribbon) */
+const WEAVE = tex(256, 256, (x, w, h) => {
+  x.fillStyle = "#808080"; x.fillRect(0, 0, w, h);
+  for (let j = 0; j < h; j += 4) for (let i = 0; i < w; i += 4) {
+    const over = ((i + j) / 4) % 2;
+    x.fillStyle = over ? "#c8c8c8" : "#3a3a3a"; x.fillRect(i, j, 4, 2);
+    x.fillStyle = over ? "#3a3a3a" : "#c8c8c8"; x.fillRect(i, j + 2, 4, 2);
+  }
+  speckle(x, w, h, 1500, 0.3, true);
+}, { srgb: false, rep: [90, 47] });
+
+/* soft contact shadow */
+const SHADOW_TEX = tex(256, 256, (x, w, h) => {
+  const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+  g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(0.45, "rgba(0,0,0,.25)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+});
+const DOT = tex(64, 64, (x) => {
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+});
+
+/* ============================================================
+   MATERIALS
+   ============================================================ */
+const P = (o) => new THREE.MeshPhysicalMaterial(o);
+const S = (o) => new THREE.MeshStandardMaterial(o);
+const MAT = {
+  gold: P({ color: "#e6b35a", metalness: 1, roughness: 0.32, roughnessMap: SCRATCH, bumpMap: SCRATCH, bumpScale: 0.15, envMapIntensity: 1.3 }),
+  goldBrushed: P({ color: "#dcaa52", metalness: 1, roughness: 0.55, roughnessMap: BRUSHED, bumpMap: BRUSHED, bumpScale: 0.2, envMapIntensity: 1.3 }),
+  brass: P({ color: "#b98e44", metalness: 1, roughness: 0.5, roughnessMap: BRUSHED, bumpMap: BRUSHED, bumpScale: 0.2 }),
+  steel: P({ color: "#c7ccd3", metalness: 1, roughness: 0.6, roughnessMap: BRUSHED, bumpMap: BRUSHED, bumpScale: 0.25 }),
+  chrome: P({ color: "#e6e9ee", metalness: 1, roughness: 0.12 }),
+  enamel: P({ color: "#15295d", roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
+  redEnamel: P({ color: "#a51f2f", roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  ceramic: P({ color: "#f3efe6", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }),
+  navyCeramic: P({ color: "#1b2c5a", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }),
+  glass: P({ color: "#ffffff", metalness: 0, roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.2, depthWrite: false }),
+  brick: S({ map: BRICK, bumpMap: BRICK_B, bumpScale: 2.2, roughness: 0.92 }),
+  shingle: S({ map: SHINGLE, bumpMap: SHINGLE_B, bumpScale: 2.5, roughness: 0.95 }),
+  trim: S({ color: "#f1ede4", roughness: 0.55 }),
+  door: P({ color: "#1f3366", roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
+  stone: S({ color: "#8d877e", roughness: 0.95, bumpMap: MARBLE_B, bumpScale: 1.5 }),
+  window: S({ color: "#ffd8a0", emissive: "#ffb85c", emissiveIntensity: 0.9, roughness: 0.15 }),
+  wood: P({ map: WOOD, bumpMap: WOOD_B, bumpScale: 1.2, roughness: 0.55, clearcoat: 0.5, clearcoatRoughness: 0.25 }),
+  woodDark: P({ map: WOOD_DARK, bumpMap: WOOD_B, bumpScale: 1.2, roughness: 0.5, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
+  marble: P({ map: MARBLE, bumpMap: MARBLE_B, bumpScale: 0.6, roughness: 0.28, clearcoat: 0.4, clearcoatRoughness: 0.15 }),
+};
+
+/* ============================================================
+   SHAPE HELPERS
+   ============================================================ */
+const starShape = (R, r) => {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r : R; i ? s.lineTo(Math.cos(a) * q, Math.sin(a) * q) : s.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
+  s.closePath(); return s;
+};
+const roundRect = (w, h, r) => {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+};
+const ext = (shape, depth, bevel = 0.04, seg = 5) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: seg, curveSegments: 48 }).center();
+const lathe = (pts, seg = 96) => new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg);
+const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
+const box = (w, h, d, mat, r = 0.03) => mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
+
+/* a canvas texture whose x/y map onto an extruded shape's caps */
+function capTex(w, h, sw, sh, draw, srgb) {
+  const t = tex(w, h, draw, { srgb });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1 / sw, 1 / sh); t.offset.set(0.5, 0.5);
+  return t;
+}
+
+/* ============================================================
+   THE FLAG (cloth with weave, on a brushed-brass pole)
+   ============================================================ */
+const FLAG_TEX = tex(2048, 1024, (f) => {
+  const sh = 1000 / 13; f.scale(2048 / 1900, 1024 / 1000);
+  for (let i = 0; i < 13; i++) { f.fillStyle = i % 2 ? "#f4f2ee" : "#b22234"; f.fillRect(0, i * sh, 1900, sh + 1); }
+  f.fillStyle = "#3c3b6e"; f.fillRect(0, 0, 760, sh * 7); f.fillStyle = "#f7f6f2";
+  for (let r = 0; r < 9; r++) { const n = r % 2 ? 5 : 6; for (let k = 0; k < n; k++) { const x = 760 * ((k * 2 + (r % 2 ? 2 : 1)) / 12), y = sh * 7 * ((r + 1) / 10); f.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 9.6 : 24; f.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } f.fill(); } }
+});
+FLAG_TEX.wrapS = FLAG_TEX.wrapT = THREE.ClampToEdgeWrapping;
+const FW = 19, FH = 10;
+const flagU = { uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(99, 99) }, uMpow: { value: 0 } };
+function cloth(opts = {}) {
+  const m = P({ map: FLAG_TEX, bumpMap: WEAVE, bumpScale: 0.35, roughness: 0.85, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color("#ffffff"), side: THREE.DoubleSide, ...opts });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, flagU);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", `#include <common>
+        uniform float uTime, uMpow; uniform vec2 uMouse;
+        float wave(vec2 p){
+          float reach = clamp((p.x + ${(FW / 2).toFixed(1)}) / ${FW.toFixed(1)}, 0., 1.);
+          float w = sin(p.x * .62 - uTime * 2.1) * .62 * reach + sin(p.x * 1.3 - uTime * 2.9 + p.y * .45) * .16 * reach + sin(p.y * .9 + uTime * 1.3) * .05 * reach;
+          float r = length(p - uMouse); w += sin(r * 3.2 - uTime * 7.) * exp(-r * .55) * .35 * uMpow;
+          return w; }`)
+      .replace("#include <beginnormal_vertex>", `
+        float e = .05;
+        float dx = (wave(position.xy + vec2(e, 0.)) - wave(position.xy - vec2(e, 0.))) / (2. * e);
+        float dy = (wave(position.xy + vec2(0., e)) - wave(position.xy - vec2(0., e))) / (2. * e);
+        vec3 objectNormal = normalize(vec3(-dx, -dy, 1.));
+        #ifdef USE_TANGENT
+          vec3 objectTangent = vec3(tangent.xyz);
+        #endif`)
+      .replace("#include <begin_vertex>", `vec3 transformed = vec3(position); transformed.z += wave(position.xy);`);
+  };
+  return m;
+}
+const FLAG_GEO = new THREE.PlaneGeometry(FW, FH, small ? 120 : 200, small ? 64 : 105);
+function makeFlag(opts, withPole = true) {
+  const g = new THREE.Group(), c = new THREE.Mesh(FLAG_GEO, cloth(opts)); g.add(c); g.userData.cloth = c;
+  if (withPole) {
+    const pole = mesh(new THREE.CylinderGeometry(0.16, 0.18, FH * 2.4, 48), MAT.brass); pole.position.set(-FW / 2 - 0.2, -FH * 0.6, 0.05);
+    const ball = mesh(new THREE.SphereGeometry(0.42, 48, 24), MAT.gold); ball.position.set(-FW / 2 - 0.2, FH / 2 + 0.55, 0.05);
+    g.add(pole, ball);
+  }
+  return g;
+}
+
+/* ============================================================
+   OBJECTS — each depicts what its slide is about
+   ============================================================ */
+const B = {};
+
+/* Family life: a brick home with lit windows and a front door */
+B.house = () => {
+  const g = new THREE.Group();
+  BRICK.repeat.set(2.2, 1.6);
+  const walls = box(3.2, 2.1, 2.4, MAT.brick, 0.02); walls.position.y = 0;
+  const found = box(3.4, 0.22, 2.6, MAT.stone, 0.03); found.position.y = -1.13;
+  const pitch = Math.atan2(1.15, 1.75), slab = Math.hypot(1.75, 1.15) + 0.25;
+  const roofL = box(slab, 0.1, 2.85, MAT.shingle, 0.02), roofR = roofL.clone();
+  roofL.rotation.z = pitch; roofL.position.set(-0.86, 1.62, 0); roofR.rotation.z = -pitch; roofR.position.set(0.86, 1.62, 0);
+  const ridge = mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.9, 24), MAT.shingle); ridge.rotation.x = Math.PI / 2; ridge.position.y = 2.2;
+  const gable = new THREE.Shape(); gable.moveTo(-1.6, 0); gable.lineTo(0, 1.12); gable.lineTo(1.6, 0); gable.closePath();
+  const gf = mesh(new THREE.ExtrudeGeometry(gable, { depth: 2.36, bevelEnabled: false }), MAT.trim); gf.position.set(0, 1.05, -1.18);
+  const chim = box(0.42, 1, 0.42, MAT.brick, 0.02); chim.position.set(0.95, 2.15, -0.45);
+  const door = box(0.66, 1.2, 0.07, MAT.door, 0.02); door.position.set(0.2, -0.43, 1.22);
+  const p1 = box(0.48, 0.42, 0.03, MAT.door, 0.01); p1.position.set(0.2, -0.2, 1.27); const p2 = p1.clone(); p2.position.y = -0.7;
+  const frameD = box(0.8, 1.32, 0.05, MAT.trim, 0.01); frameD.position.set(0.2, -0.38, 1.2);
+  const knob = mesh(new THREE.SphereGeometry(0.05, 24, 12), MAT.gold); knob.position.set(0.43, -0.45, 1.29);
+  const win = (x, y, z, ry = 0) => {
+    const w = new THREE.Group();
+    const fr = box(0.72, 0.64, 0.06, MAT.trim, 0.01), gl = box(0.6, 0.52, 0.03, MAT.window, 0.005); gl.position.z = 0.02;
+    const mv = box(0.04, 0.52, 0.05, MAT.trim, 0.005), mh = box(0.6, 0.04, 0.05, MAT.trim, 0.005); mv.position.z = mh.position.z = 0.035;
+    const sill = box(0.82, 0.06, 0.14, MAT.trim, 0.01); sill.position.set(0, -0.35, 0.05);
+    w.add(fr, gl, mv, mh, sill); w.position.set(x, y, z); w.rotation.y = ry; return w;
+  };
+  const step = box(1, 0.14, 0.4, MAT.stone, 0.02); step.position.set(0.2, -1.12, 1.42);
+  g.add(walls, found, roofL, roofR, ridge, gf, chim, frameD, door, p1, p2, knob, win(-0.9, 0.15, 1.22), win(1.62, 0.15, 0.3, Math.PI / 2), win(1.62, 0.15, -0.7, Math.PI / 2), step);
+  g.userData.turn = 0.45;
+  return g;
+};
+
+/* The principle: a veteran is an individual, two engraved dog tags on a ball chain */
+B.tags = () => {
+  const g = new THREE.Group(), TW = 1.26, TH = 2.1;
+  const shape = roundRect(TW, TH, 0.34), hole = new THREE.Path(); hole.absarc(0, TH / 2 - 0.22, 0.1, 0, Math.PI * 2, true); shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 4, curveSegments: 64 });
+  const engraving = (lines) => capTex(320, 534, TW, TH, (x, w, h) => {
+    x.fillStyle = "#808080"; x.fillRect(0, 0, w, h);
+    x.strokeStyle = "#d0d0d0"; x.lineWidth = 6; x.beginPath(); x.roundRect(18, 18, w - 36, h - 36, 60); x.stroke();      /* rolled rim */
+    x.fillStyle = "#e6e6e6"; x.textAlign = "center"; x.shadowColor = "#fff"; x.shadowBlur = 2;
+    lines.forEach(([t, size, y]) => { x.font = `900 ${size}px Arial, sans-serif`; x.fillText(t, w / 2, y); });
+  }, false);
+  const mk = (lines, pos, rz) => {
+    const m = P({ color: "#c9ced5", metalness: 1, roughness: 0.42, roughnessMap: BRUSHED, bumpMap: engraving(lines), bumpScale: 3 });
+    const t = mesh(geo, m); t.position.set(...pos); t.rotation.z = rz; return t;
+  };
+  const a = mk([["SERVICE", 52, 210], ["WITH HONOR", 36, 270], ["★ ★ ★", 40, 340], ["VETERAN", 46, 410]], [-0.38, -0.25, 0], -0.16);
+  const b = mk([["FAMILY", 52, 210], ["HISTORY", 40, 270], ["★ ★ ★", 40, 340], ["DUTY", 46, 410]], [0.42, -0.05, -0.12], 0.12);
+  /* ball chain through both holes */
+  const ha = new THREE.Vector3(-0.38 - Math.sin(-0.16) * (TH / 2 - 0.22), -0.25 + Math.cos(-0.16) * (TH / 2 - 0.22), 0.02);
+  const hb = new THREE.Vector3(0.42 - Math.sin(0.12) * (TH / 2 - 0.22), -0.05 + Math.cos(0.12) * (TH / 2 - 0.22), -0.1);
+  const curve = new THREE.CatmullRomCurve3([ha, new THREE.Vector3(-0.6, 1.4, 0.1), new THREE.Vector3(0, 2.05, 0.05), new THREE.Vector3(0.65, 1.5, -0.05), hb]);
+  const n = 64, beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.04, 16, 10), MAT.chrome, n), m4 = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { m4.makeTranslation(curve.getPoint(i / (n - 1))); beads.setMatrixAt(i, m4); }
+  beads.castShadow = true;
+  g.add(b, a, beads); g.userData.turn = 0.5;
+  return g;
+};
+
+/* Transition: a brass compass, a new direction */
+B.compass = () => {
+  const g = new THREE.Group(), body = new THREE.Group();
+  const caseG = lathe([[0, -0.2], [1.12, -0.2], [1.24, -0.12], [1.3, 0.04], [1.24, 0.16], [1.12, 0.2], [1.08, 0.12]]);
+  const cs = mesh(caseG, MAT.brass); cs.rotation.x = Math.PI / 2;
+  const face = capTex(1024, 1024, 2.16, 2.16, (x, w, h) => {
+    const cx = w / 2, R = w / 2 - 6;
+    const gr = x.createRadialGradient(cx, cx, 0, cx, cx, R); gr.addColorStop(0, "#f6efdd"); gr.addColorStop(1, "#e3d6b8"); x.fillStyle = gr; x.beginPath(); x.arc(cx, cx, R, 0, 7); x.fill();
+    speckle(x, w, h, 6000, 0.05, false);
+    x.strokeStyle = "#3a2e1e"; for (let i = 0; i < 360; i += 2) { const a = (i * Math.PI) / 180, l = i % 30 === 0 ? 46 : i % 10 === 0 ? 30 : 16; x.lineWidth = i % 30 === 0 ? 4 : 1.5; x.beginPath(); x.moveTo(cx + Math.cos(a) * (R - 18), cx + Math.sin(a) * (R - 18)); x.lineTo(cx + Math.cos(a) * (R - 18 - l), cx + Math.sin(a) * (R - 18 - l)); x.stroke(); }
+    x.fillStyle = "#2a2116"; x.font = "700 92px Georgia, serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    [["N", 0, -1], ["E", 1, 0], ["S", 0, 1], ["W", -1, 0]].forEach(([t, dx, dy]) => x.fillText(t, cx + dx * (R - 140), cx + dy * (R - 140)));
+    x.fillStyle = "rgba(160,30,40,.85)"; x.beginPath(); x.moveTo(cx, cx - R + 70); x.lineTo(cx + 22, cx - R + 120); x.lineTo(cx - 22, cx - R + 120); x.fill();
+    x.strokeStyle = "rgba(58,46,30,.5)"; x.lineWidth = 2; [0.55, 0.42].forEach((k) => { x.beginPath(); x.arc(cx, cx, R * k, 0, 7); x.stroke(); });
+  }, true);
+  const dial = mesh(new THREE.CircleGeometry(1.08, 96), P({ map: face, roughness: 0.6 }), false); dial.position.z = 0.06;
+  const needle = new THREE.Group();
+  const nShape = new THREE.Shape(); nShape.moveTo(0, 0.92); nShape.lineTo(0.09, 0); nShape.lineTo(-0.09, 0); nShape.closePath();
+  const nN = mesh(ext(nShape, 0.02, 0.01, 2), MAT.redEnamel); nN.position.y = 0.46;
+  const nS = mesh(ext(nShape, 0.02, 0.01, 2), MAT.chrome); nS.rotation.z = Math.PI; nS.position.y = -0.46;
+  const cap = mesh(new THREE.SphereGeometry(0.07, 24, 12), MAT.gold);
+  needle.add(nN, nS, cap); needle.position.z = 0.12;
+  const dome = mesh(new THREE.SphereGeometry(1.14, 64, 32, 0, Math.PI * 2, 0, 0.5), MAT.glass, false); dome.rotation.x = Math.PI / 2; dome.scale.set(1, 0.32, 1); dome.position.z = 0.05;
+  const stem = mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.25, 24), MAT.brass); stem.position.y = 1.38;
+  const bow = mesh(new THREE.TorusGeometry(0.22, 0.05, 16, 48), MAT.brass); bow.position.y = 1.65;
+  body.add(cs, dial, needle, dome, stem, bow);
+  g.add(body); g.userData.needle = needle; g.userData.turn = 0.4;
+  return g;
+};
+
+/* Stability: stacks of gold coins */
+B.coins = () => {
+  const g = new THREE.Group();
+  const faceBump = tex(512, 512, (x, w, h) => {
+    x.fillStyle = "#7a7a7a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#d8d8d8"; x.lineWidth = 14; x.beginPath(); x.arc(256, 256, 230, 0, 7); x.stroke();
+    x.lineWidth = 4; x.beginPath(); x.arc(256, 256, 196, 0, 7); x.stroke();
+    x.fillStyle = "#e0e0e0"; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 50 : 120; x.lineTo(256 + Math.cos(a) * q, 256 + Math.sin(a) * q); } x.fill();
+    x.font = "900 30px Arial"; x.textAlign = "center"; x.fillText("IN SERVICE WE TRUST", 256, 420);
+  }, { srgb: false });
+  const reed = tex(512, 32, (x, w, h) => { for (let i = 0; i < w; i += 4) { x.fillStyle = i % 8 ? "#3a3a3a" : "#d0d0d0"; x.fillRect(i, 0, 4, h); } }, { srgb: false, rep: [6, 1] });
+  const edgeM = P({ color: "#e0ad55", metalness: 1, roughness: 0.38, bumpMap: reed, bumpScale: 1.4 });
+  const faceM = P({ color: "#e6b35a", metalness: 1, roughness: 0.3, roughnessMap: SCRATCH, bumpMap: faceBump, bumpScale: 2.5 });
+  const geo = new THREE.CylinderGeometry(0.55, 0.55, 0.11, 72);
+  const counts = [5, 9, 13, 7], spots = [[-0.62, 0.45], [0.62, 0.35], [0, -0.55], [-1.05, -0.6]], total = counts.reduce((a, b) => a + b, 0) + 1;
+  const inst = new THREE.InstancedMesh(geo, [edgeM, faceM, faceM], total); inst.castShadow = inst.receiveShadow = true;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
+  counts.forEach((n, c) => { for (let j = 0; j < n; j++) { e.set(0, rnd() * 6.3, 0); q.setFromEuler(e); m4.compose(new THREE.Vector3(spots[c][0] + (rnd() - 0.5) * 0.05, -0.75 + j * 0.115, spots[c][1] + (rnd() - 0.5) * 0.05), q, new THREE.Vector3(1, 1, 1)); inst.setMatrixAt(k++, m4); } });
+  e.set(Math.PI / 2 - 0.25, 0.4, 0); q.setFromEuler(e); m4.compose(new THREE.Vector3(1.35, -0.34, 1.0), q, new THREE.Vector3(1, 1, 1)); inst.setMatrixAt(k++, m4);
+  g.add(inst); g.userData.turn = 0.35;
+  return g;
+};
+
+/* Communication: two speech bubbles, a conversation */
+B.speech = () => {
+  const g = new THREE.Group();
+  const bubble = (w, h, tailLeft) => { const s = roundRect(w, h, 0.42), y = -h / 2, x0 = tailLeft ? -w / 2 + 0.55 : w / 2 - 0.55;
+    const t = new THREE.Shape(); t.moveTo(x0 - 0.22, y + 0.05); t.lineTo(x0 + (tailLeft ? -0.5 : 0.5), y - 0.55); t.lineTo(x0 + 0.22, y + 0.05); t.closePath();
+    return [s, t]; };
+  const [s1, t1] = bubble(2.5, 1.45, true), b1 = new THREE.Group();
+  b1.add(mesh(ext(s1, 0.32, 0.12, 6), MAT.ceramic)); const tl1 = mesh(new THREE.ExtrudeGeometry(t1, { depth: 0.32, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.12, bevelSegments: 5 }), MAT.ceramic); tl1.position.z = -0.16; b1.add(tl1);
+  [-0.55, 0, 0.55].forEach((x) => { const d = mesh(new THREE.SphereGeometry(0.13, 32, 16), MAT.navyCeramic); d.position.set(x, 0.02, 0.3); d.scale.z = 0.6; b1.add(d); });
+  b1.position.set(-0.55, 0.45, 0.35);
+  const [s2, t2] = bubble(2.2, 1.3, false), b2 = new THREE.Group();
+  b2.add(mesh(ext(s2, 0.3, 0.12, 6), MAT.navyCeramic)); const tl2 = mesh(new THREE.ExtrudeGeometry(t2, { depth: 0.3, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.12, bevelSegments: 5 }), MAT.navyCeramic); tl2.position.z = -0.15; b2.add(tl2);
+  [0.32, 0, -0.32].forEach((y, i) => { const l = box(1.3 - i * 0.35, 0.09, 0.05, MAT.gold, 0.04); l.position.set(-(i * 0.17), y, 0.24); b2.add(l); });
+  b2.position.set(0.75, -0.75, -0.35);
+  g.add(b2, b1); g.userData.turn = 0.4; g.userData.float = [b1, b2];
+  return g;
+};
+
+/* Perspective: a magnifying glass, look closer instead of assuming */
+B.magnifier = () => {
+  const g = new THREE.Group(), head = new THREE.Group();
+  const lens = mesh(lathe([[0, 0.12], [0.5, 0.1], [0.85, 0.05], [1.02, 0.0], [0.85, -0.05], [0.5, -0.1], [0, -0.12]]), MAT.glass, false); lens.rotation.x = Math.PI / 2;
+  const rim = mesh(new THREE.TorusGeometry(1.06, 0.1, 32, 128), MAT.brass);
+  const rim2 = mesh(new THREE.TorusGeometry(1.06, 0.035, 16, 128), MAT.gold); rim2.position.z = 0.1;
+  head.add(lens, rim, rim2);
+  const handle = new THREE.Group();
+  const ferrule = mesh(lathe([[0.11, 0], [0.14, 0.05], [0.14, 0.32], [0.12, 0.38]]), MAT.brass);
+  const grip = mesh(lathe([[0.12, 0.38], [0.17, 0.5], [0.19, 0.9], [0.17, 1.3], [0.19, 1.55], [0.16, 1.7], [0, 1.74]]), MAT.woodDark);
+  handle.add(ferrule, grip); handle.position.set(0.75, -0.75, 0); handle.rotation.z = Math.PI * 0.75 + Math.PI;
+  g.add(head, handle); g.rotation.z = 0.15; g.userData.turn = 0.45;
+  return g;
+};
+
+/* Respect: a medal on a striped ribbon */
+B.medal = () => {
+  const g = new THREE.Group();
+  const stripes = tex(256, 512, (x, w, h) => { [["#b22234", 0, 0.18], ["#f3f0e9", 0.18, 0.3], ["#1b2c5a", 0.3, 0.7], ["#f3f0e9", 0.7, 0.82], ["#b22234", 0.82, 1]].forEach(([c, a, b]) => { x.fillStyle = c; x.fillRect(a * w, 0, (b - a) * w, h); }); });
+  const ribM = P({ map: stripes, bumpMap: WEAVE, bumpScale: 0.4, roughness: 0.7, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color("#ffffff"), side: THREE.DoubleSide });
+  const rib = (side) => { const m = mesh(new THREE.PlaneGeometry(0.9, 2.2, 1, 12), ribM); m.position.set(side * 0.33, 1.1, -0.05); m.rotation.z = side * 0.3; m.rotation.y = side * -0.15; return m; };
+  const bar = box(1.5, 0.22, 0.12, MAT.gold, 0.04); bar.position.y = 2.2;
+  const ring = mesh(new THREE.TorusGeometry(0.17, 0.05, 16, 48), MAT.gold); ring.position.y = 0.05;
+  const disc = mesh(lathe([[0, 0.08], [0.95, 0.08], [1.08, 0.05], [1.12, 0], [1.08, -0.05], [0.95, -0.08], [0, -0.08]]), MAT.gold); disc.rotation.x = Math.PI / 2;
+  const inner = mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.1, 96), MAT.enamel); inner.rotation.x = Math.PI / 2; inner.position.z = 0.03;
+  const star = mesh(ext(starShape(0.68, 0.28), 0.1, 0.05, 4), MAT.gold); star.position.z = 0.12;
+  const medal = new THREE.Group(); medal.add(disc, inner, star); medal.position.y = -1.05;
+  g.add(rib(-1), rib(1), bar, ring, medal); g.position.y = -0.2; g.userData.swing = medal; g.userData.turn = 0.3;
+  return g;
+};
+
+/* Respect, compared: a balance scale tipping toward respect */
+B.scale = () => {
+  const g = new THREE.Group();
+  const base = mesh(lathe([[0, 0], [1.05, 0], [1.08, 0.08], [0.7, 0.2], [0.22, 0.3], [0.14, 0.5], [0, 0.5]]), MAT.brass); base.position.y = -2.1;
+  const col = mesh(new THREE.CylinderGeometry(0.08, 0.1, 3, 32), MAT.brass); col.position.y = -0.1;
+  const top = mesh(new THREE.SphereGeometry(0.16, 32, 16), MAT.gold); top.position.y = 1.48;
+  const beam = new THREE.Group(); beam.position.y = 1.3;
+  const bar = mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.6, 24), MAT.gold); bar.rotation.z = Math.PI / 2; beam.add(bar);
+  const pan = (x, withStar) => {
+    const p = new THREE.Group();
+    [0, 2.1, 4.2].forEach((a) => { const c = mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.35, 6), MAT.chrome); c.position.set(Math.cos(a) * 0.32, -0.62, Math.sin(a) * 0.32); c.rotation.set(Math.sin(a) * 0.24, 0, -Math.cos(a) * 0.24); p.add(c); });
+    const dish = mesh(lathe([[0, -1.38], [0.62, -1.32], [0.72, -1.22], [0.74, -1.18]]), MAT.gold); p.add(dish);
+    if (withStar) { const s = mesh(ext(starShape(0.32, 0.13), 0.1, 0.03, 3), MAT.gold); s.position.set(0, -1.12, 0); s.rotation.x = -0.4; p.add(s); }
+    p.position.x = x; return p;
+  };
+  const L = pan(-1.75, false), R = pan(1.75, true); beam.add(L, R);
+  g.add(base, col, top, beam); g.userData.beam = beam; g.userData.pans = [L, R]; g.userData.turn = 0.35;
+  return g;
+};
+
+/* Trust: a shield */
+B.shield = () => {
+  const g = new THREE.Group();
+  const s = new THREE.Shape(); s.moveTo(0, 2); s.bezierCurveTo(0.6, 1.7, 1.2, 1.6, 1.7, 1.6); s.lineTo(1.7, 0.1); s.bezierCurveTo(1.6, -1.2, 0.8, -1.9, 0, -2.3); s.bezierCurveTo(-0.8, -1.9, -1.6, -1.2, -1.7, 0.1); s.lineTo(-1.7, 1.6); s.bezierCurveTo(-1.2, 1.6, -0.6, 1.7, 0, 2); s.closePath();
+  const outer = mesh(ext(s, 0.28, 0.1, 6), MAT.steel);
+  const inner = mesh(ext(s, 0.2, 0.03, 3), MAT.enamel); inner.scale.set(0.82, 0.82, 1); inner.position.z = 0.1;
+  const star = mesh(ext(starShape(0.85, 0.36), 0.14, 0.06, 4), MAT.gold); star.position.set(0, 0.05, 0.3);
+  g.add(outer, inner, star);
+  for (let i = 0; i < 12; i++) { const t = i / 12, p = s.getPoint(t), r = mesh(new THREE.SphereGeometry(0.06, 16, 8), MAT.chrome); r.position.set(p.x * 0.91, p.y * 0.91 - 0.02, 0.24); g.add(r); }
+  g.userData.turn = 0.45;
+  return g;
+};
+
+/* Trust, step by step: a staircase that lights one step at a time */
+B.stairs = () => {
+  const g = new THREE.Group(), steps = [];
+  for (let i = 0; i < 6; i++) {
+    const st = new THREE.Group();
+    const tread = box(1.4, 0.14, 0.95, MAT.wood, 0.03);
+    const nose = mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.4, 16), MAT.brass); nose.rotation.z = Math.PI / 2; nose.position.set(0, 0, 0.48);
+    const riser = box(1.36, 0.5, 0.06, MAT.trim, 0.01); riser.position.set(0, -0.32, 0.42);
+    const glow = mesh(new THREE.BoxGeometry(1.2, 0.03, 0.03), S({ color: "#ffcf87", emissive: "#ffb347", emissiveIntensity: 0 }), false); glow.position.set(0, -0.09, 0.5);
+    st.add(tread, nose, riser, glow); st.position.set(-1.9 + i * 0.78, -1.7 + i * 0.6, -i * 0.12); st.userData.glow = glow.material;
+    steps.push(st); g.add(st);
+  }
+  const rail = mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(-2.3, -0.75, -0.5), new THREE.Vector3(2.4, 2.85, -1.1)), 8, 0.05, 16), MAT.brass);
+  [0, 2, 4].forEach((i) => { const p = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 12), MAT.brass); p.position.set(-1.9 + i * 0.78 - 0.35, -1.7 + i * 0.6 + 0.5, -i * 0.12 - 0.45); g.add(p); });
+  g.add(rail); g.userData.steps = steps; g.userData.lit = 0; g.userData.turn = 0.3;
+  return g;
+};
+
+/* Workplace connection: four marble columns, four values holding up the work */
+B.columns = () => {
+  const g = new THREE.Group();
+  const flutes = tex(512, 64, (x, w, h) => { for (let i = 0; i < w; i += 16) { const gr = x.createLinearGradient(i, 0, i + 16, 0); gr.addColorStop(0, "#606060"); gr.addColorStop(0.5, "#c8c8c8"); gr.addColorStop(1, "#606060"); x.fillStyle = gr; x.fillRect(i, 0, 16, h); } }, { srgb: false, rep: [1, 1] });
+  const colM = P({ map: MARBLE, bumpMap: flutes, bumpScale: 2.5, roughness: 0.3, clearcoat: 0.35 });
+  const base = box(5.6, 0.32, 1.5, MAT.marble, 0.04); base.position.y = -1.9;
+  const step2 = box(5.2, 0.22, 1.3, MAT.marble, 0.04); step2.position.y = -1.65;
+  for (let i = 0; i < 4; i++) {
+    const c = new THREE.Group();
+    const shaft = mesh(new THREE.CylinderGeometry(0.3, 0.36, 2.7, 48, 1), colM);
+    const cap = box(0.82, 0.16, 0.82, MAT.marble, 0.03); cap.position.y = 1.43;
+    const echinus = mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.18, 48), MAT.marble); echinus.position.y = 1.29;
+    const foot = mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.12, 48), MAT.marble); foot.position.y = -1.42;
+    c.add(shaft, cap, echinus, foot); c.position.set((i - 1.5) * 1.3, -0.1, 0); g.add(c);
+  }
+  const beam = box(5.4, 0.36, 1.2, MAT.marble, 0.03); beam.position.y = 1.55;
+  const pedS = new THREE.Shape(); pedS.moveTo(-2.75, 0); pedS.lineTo(0, 0.75); pedS.lineTo(2.75, 0); pedS.closePath();
+  const ped = mesh(new THREE.ExtrudeGeometry(pedS, { depth: 1.1, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03 }), MAT.marble); ped.position.set(0, 1.73, -0.55);
+  g.add(base, step2, beam, ped); g.userData.turn = 0.3;
+  return g;
+};
+
+/* Closing: a folded flag in a wooden memorial case */
+B.flagcase = () => {
+  const g = new THREE.Group(), T = 2.2, H = 2.0;
+  const tri = (s) => { const sh = new THREE.Shape(); sh.moveTo(0, H * s); sh.lineTo(T * s, -H * 0.55 * s); sh.lineTo(-T * s, -H * 0.55 * s); sh.closePath(); return sh; };
+  const frameS = tri(1); const hole = new THREE.Path(); const ih = tri(0.84);
+  hole.moveTo(0, H * 0.84); hole.lineTo(-T * 0.84, -H * 0.55 * 0.84); hole.lineTo(T * 0.84, -H * 0.55 * 0.84); hole.closePath(); frameS.holes.push(hole);
+  WOOD.repeat.set(0.5, 0.5);
+  const frame = mesh(new THREE.ExtrudeGeometry(frameS, { depth: 0.36, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3 }), MAT.wood);
+  const back = mesh(new THREE.ExtrudeGeometry(tri(0.86), { depth: 0.05, bevelEnabled: false }), MAT.woodDark); back.position.z = 0.02;
+  const starsTex = tex(512, 512, (x, w, h) => {
+    x.fillStyle = "#24305f"; x.fillRect(0, 0, w, h);
+    x.strokeStyle = "rgba(0,0,0,.25)"; x.lineWidth = 3; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(256, 0); x.lineTo(80 + i * 88, 512); x.stroke(); }
+    x.fillStyle = "#f4f2ec"; for (let r = 0; r < 6; r++) for (let k = 0; k <= r; k++) { const cx = 256 - r * 36 + k * 72, cy = 110 + r * 62; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 7 : 17; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.fill(); }
+  });
+  const flag = mesh(new THREE.ExtrudeGeometry(tri(0.82), { depth: 0.22, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 4 }), P({ map: starsTex, bumpMap: WEAVE, bumpScale: 0.5, roughness: 0.85, sheen: 1, sheenRoughness: 0.5 }));
+  const fp = flag.geometry.attributes.position, fu = flag.geometry.attributes.uv; for (let i = 0; i < fp.count; i++) fu.setXY(i, (fp.getX(i) + T) / (2 * T), (fp.getY(i) + H * 0.55) / (H * 1.55));
+  flag.position.z = 0.07;
+  const glass = mesh(new THREE.ExtrudeGeometry(tri(0.86), { depth: 0.01, bevelEnabled: false }), P({ color: "#ffffff", roughness: 0.02, transparent: true, opacity: 0.12, clearcoat: 1, envMapIntensity: 2, depthWrite: false }), false); glass.position.z = 0.34;
+  const plaque = box(0.9, 0.2, 0.04, MAT.gold, 0.02); plaque.position.set(0, -H * 0.55 + 0.02, 0.42);
+  const all = new THREE.Group(); all.add(back, flag, frame, glass, plaque); all.position.y = 0.2;
+  g.add(all); g.userData.turn = 0.35;
+  return g;
+};
+
+/* "Listen first": a slow swirl of brushed-gold stars around the words */
+B.storm = () => {
+  const g = new THREE.Group(), n = small ? 60 : 120;
+  const inst = new THREE.InstancedMesh(ext(starShape(0.3, 0.13), 0.08, 0.03, 3), MAT.goldBrushed, n); inst.castShadow = true;
+  const data = []; for (let i = 0; i < n; i++) data.push({ r: 9 + rnd() * 9, a: rnd() * 6.3, y: (rnd() - 0.5) * 12, s: 0.5 + rnd() * 0.9, sp: 0.06 + rnd() * 0.14, rot: rnd() * 6 });
+  g.add(inst); g.userData.storm = { inst, data };
+  return g;
+};
+
+B.flag = () => makeFlag({ toneMapped: false, color: new THREE.Color("#c9c9c9") });
+B.flagdim = () => makeFlag({ color: new THREE.Color("#3a4260"), sheen: 0, envMapIntensity: 0.15, roughness: 1 }, false);
+
+/* ============================================================
+   STATIONS + LAYOUT: each object fills its slide's slot
+   ============================================================ */
+const stations = slideEls.map((el, i) => {
+  const slots = [...el.querySelectorAll(".slot")], slot = slots[0] || null;
+  let kind = slot ? slot.dataset.obj : i === 0 ? "flag" : el.dataset.anim === "credits" ? "flagdim" : el.dataset.anim === "band" ? "storm" : null;
+  const pos = new THREE.Vector3(Math.sin(i * 0.82) * 18, Math.cos(i * 0.57) * 6, -i * 38);
+  const anchor = new THREE.Group(); anchor.position.copy(pos); scene.add(anchor);
+  let obj = null, holder = null, shadow = null;
+  if (kind && B[kind]) {
+    obj = B[kind]();
+    holder = new THREE.Group(); holder.add(obj); anchor.add(holder);
+    if (slot) {
+      holder.rotation.x = 0.16;            /* seen a little from above, like an object on a shelf */
+      shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2; holder.add(shadow);
+    }
+  }
+  return { el, i, pos, anchor, holder, obj, kind, slot, slots, shadow, camDist: 10, bg: el.dataset.bg === "flag" ? "#0a1429" : el.dataset.bg };
+});
+
+const visH = (d) => 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+const box3 = new THREE.Box3(), sph = new THREE.Sphere();
+function layout() {
+  const a = camera.aspect, H = visH(10), W = H * a, vw = innerWidth, vh = innerHeight;
+  stations.forEach((s) => {
+    if (!s.obj) return;
+    s.camDist = 10; s.holder.position.set(0, 0, 0); s.holder.scale.setScalar(1);
+    if (s.kind === "flag") {
+      const fit = Math.min(FH, FW / a) * 0.94;
+      s.camDist = fit / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      if (a < 1) s.holder.position.x = FW / 2 - (fit * a) / 2 - 0.4;
+      return;
+    }
+    if (s.kind === "flagdim") { s.holder.position.set(0, 0, -16); s.holder.scale.setScalar(1.9); s.obj.traverse((m) => m.isMesh && (m.material.opacity = 0.32, m.material.transparent = true, m.material.depthWrite = false)); return; }
+    if (s.kind === "storm") { s.holder.position.set(0, 0, -14); return; }
+    /* fit the object into its slot on the page */
+    s.slot = s.slots.find((el) => el.getBoundingClientRect().width > 4) || s.slots[0];
+    const r = s.slot.getBoundingClientRect();
+    if (r.width < 4) { s.holder.visible = false; return; }
+    s.holder.visible = true;
+    const rot = s.holder.rotation.x; s.holder.rotation.x = 0; s.obj.rotation.set(0, 0, 0);
+    s.anchor.updateMatrixWorld(true);
+    box3.setFromObject(s.obj); box3.min.sub(s.pos); box3.max.sub(s.pos);       /* holder-local bounds */
+    box3.getBoundingSphere(sph); s.holder.rotation.x = rot;
+    const size = (Math.min(r.width, r.height) / vh) * H, ex = box3.getSize(v3);
+    const k = (size * 0.84) / Math.max(ex.x, ex.y, ex.z * 0.8);
+    s.holder.scale.setScalar(k);
+    s.holder.position.set(((r.left + r.width / 2) / vw - 0.5) * W - sph.center.x * k, -((r.top + r.height / 2) / vh - 0.5) * H - sph.center.y * k, 0);
+    s.obj.userData.baseY = 0;
+    if (s.shadow) { s.shadow.position.set(sph.center.x, box3.min.y - 0.05, sph.center.z); s.shadow.scale.set(sph.radius * 2.2, sph.radius * 1.4, 1); }
+  });
+}
+
+/* gold dust along the journey */
+const DUST_N = small ? 1200 : 2600;
+const dust = (() => {
+  const p = new Float32Array(DUST_N * 3);
+  for (let i = 0; i < DUST_N; i++) {
+    const z = 30 - rnd() * (slideEls.length * 38 + 60), k = -z / 38;
+    p[i * 3] = Math.sin(k * 0.82) * 18 + (rnd() - 0.5) * 60; p[i * 3 + 1] = Math.cos(k * 0.57) * 6 + (rnd() - 0.5) * 34; p[i * 3 + 2] = z;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+  const m = new THREE.PointsMaterial({ size: 0.07, map: DOT, color: "#ffd98a", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pts = new THREE.Points(g, m); scene.add(pts); return pts;
+})();
+
+/* ============================================================
+   CAMERA FLIGHT
+   ============================================================ */
+const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3(), roll: 0 };
+const camPosFor = (s) => s.pos.clone().add(new THREE.Vector3(0, 0, s.camDist));
+let cur = 0, flight = null;
+const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+const bgCol = new THREE.Color();
+function snapTo(i) { const s = stations[i]; cur = i; cam.pos.copy(camPosFor(s)); cam.look.copy(s.pos); cam.roll = 0; bgCol.set(s.bg); scene.fog.color.copy(bgCol); }
+function fly(i, dir = 1, dur = 1.6) {
+  if (i === cur && !flight) return;
+  const b = stations[i], p0 = cam.pos.clone(), p2 = camPosFor(b), mid = p0.clone().lerp(p2, 0.5);
+  const side = new THREE.Vector3(p2.z - p0.z, 0, -(p2.x - p0.x)).normalize();
+  mid.add(side.multiplyScalar(6 * dir)).add(new THREE.Vector3(0, 3.5, 0));
+  flight = { t0: performance.now(), dur: dur * 1000, from: stations[cur], to: b, dir, path: new THREE.QuadraticBezierCurve3(p0, mid, p2), l0: cam.look.clone(), l2: b.pos.clone(), bg0: bgCol.clone(), bg2: new THREE.Color(b.bg) };
+  cur = i;
+}
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/* object motion: a slow turn, a breath of float, and a turn toward the pointer over its slot */
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(), eul = new THREE.Euler();
+function animate(s, t, dt) {
+  const o = s.obj, u = o.userData; if (!o) return;
+  const hover = s.hover || { x: 0, y: 0, on: 0 };
+  if (u.turn) {
+    const ty = Math.sin(t * 0.45 + s.i) * u.turn + hover.x * 0.7 * hover.on, tx = hover.y * 0.35 * hover.on;
+    o.rotation.y += (ty - o.rotation.y) * 0.06; o.rotation.x += (tx - o.rotation.x) * 0.06;
+    o.position.y = Math.sin(t * 1.1 + s.i) * 0.06;
+  }
+  if (u.needle) u.needle.rotation.z = Math.sin(t * 0.9) * 0.35 + Math.sin(t * 2.3) * 0.05;
+  if (u.float) u.float.forEach((b, k) => (b.position.y += Math.sin(t * 1.3 + k * 2) * 0.0015));
+  if (u.swing) u.swing.rotation.y = Math.sin(t * 0.8) * 0.35;
+  if (u.beam) { const tilt = -0.12 + Math.sin(t * 0.9) * 0.02; u.beam.rotation.z = tilt; u.pans.forEach((p) => (p.rotation.z = -tilt)); }
+  if (u.steps) u.steps.forEach((st, k) => { const on = k <= u.lit, m = st.userData.glow; m.emissiveIntensity += ((on ? 3 : 0) - m.emissiveIntensity) * 0.08; });
+  if (u.storm) {
+    const { inst, data } = u.storm;
+    data.forEach((d, k) => { const a = d.a + t * d.sp; v3.set(Math.cos(a) * d.r, d.y + Math.sin(t * 0.5 + k) * 0.3, Math.sin(a) * d.r * 0.5); eul.set(t * 0.3 + d.rot, t * 0.45 + d.rot, 0); q.setFromEuler(eul); sc.setScalar(d.s); inst.setMatrixAt(k, m4.compose(v3, q, sc)); });
+    inst.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/* ============================================================
+   LOOP
+   ============================================================ */
+const clock = new THREE.Clock();
+let ready = false;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  flagU.uTime.value = t; flagU.uMpow.value *= 0.985;
+  if (flight) {
+    const k = Math.min(1, (performance.now() - flight.t0) / flight.dur), e = ease(k);
+    cam.pos.copy(flight.path.getPoint(e)); cam.look.copy(flight.l0).lerp(flight.l2, ease(Math.min(1, k * 1.15)));
+    cam.roll = Math.sin(Math.PI * e) * 0.1 * flight.dir; bgCol.copy(flight.bg0).lerp(flight.bg2, e);
+    if (k >= 1) flight = null;
+  }
+  scene.fog.color.copy(bgCol);
+  const hex = "#" + bgCol.getHexString(); if (hex !== frame.bg) { frame.bg = hex; document.body.style.backgroundColor = hex; }
+  pointer.x += (pointer.tx - pointer.x) * 0.05; pointer.y += (pointer.ty - pointer.y) * 0.05;
+  camera.position.copy(cam.pos).add(v3.set(pointer.x * 0.25, pointer.y * 0.18, 0));
+  camera.up.set(Math.sin(cam.roll), Math.cos(cam.roll), 0); camera.lookAt(cam.look);
+  key.position.copy(cam.look).add(v3.set(5, 9, 9)); key.target.position.copy(cam.look);
+  fill.position.copy(cam.look).add(v3.set(-8, 2, 6)); fill.target.position.copy(cam.look);
+  rim.position.copy(cam.look).add(v3.set(-3, 6, -9)); rim.target.position.copy(cam.look);
+  stations.forEach((s) => {
+    const near = s.i === cur || (flight && (s === flight.from || s === flight.to));
+    s.anchor.visible = !!near;
+    if (near && s.obj) animate(s, t, dt);
+  });
+  renderer.render(scene, camera);
+  if (!ready) { ready = true; document.documentElement.classList.add("has3d"); }
+  requestAnimationFrame(frame);
+}
+
+/* pointer: gentle parallax, flag ripple, objects turn toward a pointer over their slot */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+addEventListener("pointermove", (e) => {
+  pointer.tx = (e.clientX / innerWidth - 0.5) * 2; pointer.ty = -(e.clientY / innerHeight - 0.5) * 2;
+  const s = stations[cur]; if (!s) return;
+  if (s.kind === "flag") {
+    ndc.set(pointer.tx, pointer.ty); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(s.obj.userData.cloth)[0];
+    if (hit) { const lp = s.obj.userData.cloth.worldToLocal(hit.point.clone()); flagU.uMouse.value.set(lp.x, lp.y); flagU.uMpow.value = 1; }
+  }
+}, { passive: true });
+stations.forEach((s) => {
+  if (!s.slot) return;
+  s.hover = { x: 0, y: 0, on: 0 };
+  s.slots.forEach((el) => el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); s.hover.x = ((e.clientX - r.left) / r.width - 0.5) * 2; s.hover.y = ((e.clientY - r.top) / r.height - 0.5) * 2; s.hover.on = 1; }));
+  s.slots.forEach((el) => el.addEventListener("pointerleave", () => (s.hover.on = 0)));
+});
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight, false);
+  layout(); if (!flight) cam.pos.copy(camPosFor(stations[cur]));
+}
+addEventListener("resize", () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 260); });
+
+layout();
+snapTo(window.__slide || 0);
+if (document.fonts) document.fonts.ready.then(() => { layout(); if (!flight) cam.pos.copy(camPosFor(stations[cur])); });
+setTimeout(layout, 700);
+requestAnimationFrame(frame);
+
+window.WORLD = {
+  fly,
+  step(i, k) { const u = stations[i] && stations[i].obj && stations[i].obj.userData; if (u && u.steps) u.lit = k; },
+  relayout: layout,
+  /* where slide i's object lands on screen at rest (used by the layout checks) */
+  bounds(i) {
+    const s = stations[i]; if (!s.obj || !s.slot) return null;
+    const c = camera.clone(); c.position.copy(camPosFor(s)); c.up.set(0, 1, 0); c.lookAt(s.pos); c.updateMatrixWorld(); c.updateProjectionMatrix();
+    s.anchor.updateMatrixWorld(true); box3.setFromObject(s.obj);
+    const pts = []; for (let k = 0; k < 8; k++) pts.push(new THREE.Vector3(k & 1 ? box3.max.x : box3.min.x, k & 2 ? box3.max.y : box3.min.y, k & 4 ? box3.max.z : box3.min.z).project(c));
+    const xs = pts.map((p) => (p.x * 0.5 + 0.5) * innerWidth), ys = pts.map((p) => (-p.y * 0.5 + 0.5) * innerHeight);
+    const r = s.slot.getBoundingClientRect();
+    return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys), slot: { left: r.left, right: r.right, top: r.top, bottom: r.bottom } };
+  },
+};
 }
 </script>
 </body>
